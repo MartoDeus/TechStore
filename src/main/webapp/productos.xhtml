@@ -1,0 +1,54 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Existencia actual · TechStore</ui:define>
+    <ui:define name="content">
+        <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Productos &gt; <span aria-current="page">Existencia actual</span></nav>
+        <h1 class="module-title mb-3">Existencia actual</h1>
+        <h:form id="productosForm">
+            <div class="dashboard-summary mb-4">
+                <section class="card shadow-sm"><div class="card-body"><div>Existencia física total</div><div class="summary-value">#{existenciaProductosBean.existenciaFisica}</div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Disponibles para venta</div><div class="summary-value">#{existenciaProductosBean.disponiblesVenta}</div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Pendientes de identificación</div><div class="summary-value">#{existenciaProductosBean.pendientesIdentificacion}</div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>En revisión por devolución</div><div class="summary-value">#{existenciaProductosBean.enRevision}</div></div></section>
+            </div>
+            <div class="row g-3 mb-3 align-items-end">
+                <div class="col-12 col-lg-6"><p:outputLabel for="busquedaProducto" value="Buscar producto" styleClass="form-label" />
+                    <p:inputText id="busquedaProducto" value="#{existenciaProductosBean.busqueda}" placeholder="Buscar por nombre, categoría o marca…" styleClass="form-control" autocomplete="off">
+                        <p:ajax event="keyup" delay="300" process="@this" update="productosTabla" listener="#{existenciaProductosBean.buscar}" />
+                    </p:inputText>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3"><p:outputLabel for="filtroCategoria" value="Categoría" styleClass="form-label" />
+                    <p:selectOneMenu id="filtroCategoria" value="#{existenciaProductosBean.filtroCategoria}" styleClass="w-100">
+                        <f:selectItem itemValue="0" itemLabel="Todas" /><f:selectItems value="#{existenciaProductosBean.categorias}" var="cat" itemValue="#{cat.id}" itemLabel="#{cat.nombre}" />
+                        <p:ajax event="change" process="@this" update="productosTabla" listener="#{existenciaProductosBean.buscar}" />
+                    </p:selectOneMenu>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3"><p:outputLabel for="filtroMarca" value="Marca" styleClass="form-label" />
+                    <p:selectOneMenu id="filtroMarca" value="#{existenciaProductosBean.filtroMarca}" styleClass="w-100">
+                        <f:selectItem itemValue="0" itemLabel="Todas" /><f:selectItems value="#{existenciaProductosBean.marcas}" var="marca" itemValue="#{marca.id}" itemLabel="#{marca.nombre}" />
+                        <p:ajax event="change" process="@this" update="productosTabla" listener="#{existenciaProductosBean.buscar}" />
+                    </p:selectOneMenu>
+                </div>
+            </div>
+            <h:panelGroup id="errorCarga" layout="block" rendered="#{not empty existenciaProductosBean.errorCarga}" styleClass="alert alert-danger"><h:outputText value="#{existenciaProductosBean.errorCarga}" /></h:panelGroup>
+            <h:panelGroup layout="block" rendered="#{empty existenciaProductosBean.errorCarga}" styleClass="table-responsive tabla-scroll">
+                <p:dataTable id="productosTabla" value="#{existenciaProductosBean.productosFiltrados}" var="producto" lazy="true"
+                             paginator="#{existenciaProductosBean.productosFiltrados.rowCount gt 10}" rows="10" emptyMessage="No hay productos que coincidan con la búsqueda."
+                             responsiveLayout="scroll" tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-existencias">
+                    <p:column headerText="Producto" field="nombre" filterable="false" sortBy="#{producto.nombre}" styleClass="existencias-izquierda" headerClass="existencias-izquierda"><h:outputText value="#{producto.nombre}" /></p:column>
+                    <p:column headerText="Categoría" field="categoria" filterable="false" sortBy="#{producto.categoria}" styleClass="existencias-izquierda" headerClass="existencias-izquierda"><h:outputText value="#{producto.categoria}" /></p:column>
+                    <p:column headerText="Marca" field="marca" filterable="false" sortBy="#{producto.marca}" styleClass="existencias-izquierda" headerClass="existencias-izquierda"><h:outputText value="#{empty producto.marca ? '—' : producto.marca}" /></p:column>
+                    <p:column headerText="Precio de venta" styleClass="existencias-precio" headerClass="existencias-precio"><h:outputText value="#{producto.rangoPrecios}" /></p:column>
+                    <p:column headerText="Existencia física" styleClass="existencias-cantidad" headerClass="existencias-cantidad"><h:outputText value="#{producto.existenciaFisica}" /></p:column>
+                    <p:column headerText="Sin identificar" styleClass="existencias-cantidad" headerClass="existencias-cantidad"><h:outputText value="#{producto.sinIdentificar}" /></p:column>
+                    <p:column headerText="En revisión" styleClass="existencias-cantidad" headerClass="existencias-cantidad"><h:outputText value="#{producto.enRevision}" /></p:column>
+                    <p:column headerText="Disponible para venta" styleClass="existencias-cantidad" headerClass="existencias-cantidad"><h:outputText value="#{producto.disponiblesVenta}" /></p:column>
+                </p:dataTable>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,53 @@
+# Maven build output
+target/
+
+# Compiled and packaged artifacts
+*.class
+*.war
+*.ear
+*.jar
+
+# Local database exports and recovery files
+/BD/backups/
+/BD/Dump_Backup_bd_sql.sql
+**/backups/
+*dump*.sql
+*Dump*.sql
+*.sql.gz
+/output/
+
+# Local credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+database.properties
+local.properties
+*.pem
+*.key
+*.p12
+*.jks
+nbproject/private/
+nb-configuration.xml
+.idea/
+.vscode/
+
+# Operating system and editor files
+.DS_Store
+*.log
+*~
+*.bak
+*.tmp
+*.swp
+*.swo
+hs_err_pid*
+replay_pid*
+
+# Excluded academic deliverables and local working material
+/docs/
+/diagramas/
+/output/
+/tmp/
+/gitignore.txt
+/README.md~
+*.cache
+__pycache__/

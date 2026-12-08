@@ -1,0 +1,39 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Dashboard · TechStore</ui:define>
+    <ui:define name="content">
+        <nav class="text-secondary small mb-2" aria-label="Ruta de navegación"><span aria-current="page">Dashboard</span></nav>
+        <h1 class="module-title mb-4">Dashboard</h1>
+        <h:panelGroup layout="block" rendered="#{not empty dashboardBean.errorCarga}" styleClass="alert alert-danger">
+            <h:outputText value="#{dashboardBean.errorCarga}" />
+        </h:panelGroup>
+        <h:panelGroup layout="block" rendered="#{empty dashboardBean.errorCarga}">
+            <div class="dashboard-summary mb-4">
+                <section class="card shadow-sm"><div class="card-body"><div>Unidades registradas</div><div class="summary-value"><h:outputText value="#{dashboardBean.resumen.unidadesRegistradas}" /></div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Stock disponible</div><div class="summary-value"><h:outputText value="#{dashboardBean.resumen.stockDisponible}" /></div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Clientes registrados</div><div class="summary-value"><h:outputText value="#{dashboardBean.resumen.clientesRegistrados}" /></div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Ventas registradas</div><div class="summary-value"><h:outputText value="#{dashboardBean.resumen.ventasRegistradas}" /></div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Total vendido</div><div class="summary-value"><h:outputText value="#{dashboardBean.resumen.totalVendido}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></div></div></section>
+            </div>
+            <section class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h4">Ventas recientes</h2>
+                    <p:dataTable styleClass="tabla-scroll" value="#{dashboardBean.ventasRecientes}" var="venta"
+                                 emptyMessage="No hay ventas registradas." responsiveLayout="scroll"
+                                 tableStyleClass="table table-striped table-hover align-middle tabla-estandar">
+                        <p:column headerText="N.º de venta" styleClass="columna-id"><h:outputText value="#{venta.id}" /></p:column>
+                        <p:column headerText="Fecha" styleClass="columna-fecha"><h:outputText value="#{venta.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" /></h:outputText></p:column>
+                        <p:column headerText="Comprador"><h:outputText value="#{empty venta.comprador ? 'Venta histórica' : venta.comprador}" /></p:column>
+                        <p:column headerText="Productos / cantidad"><h:outputText value="#{empty venta.producto ? '—' : venta.producto}" /><h:outputText value=" — #{venta.cantidad}" rendered="#{not empty venta.producto}" /></p:column>
+                        <p:column headerText="Total" styleClass="columna-numero"><h:outputText value="#{venta.total}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></p:column>
+                    </p:dataTable>
+                </div>
+            </section>
+            <p class="text-secondary">Empleados registrados: <strong><h:outputText value="#{dashboardBean.resumen.empleadosRegistrados}" /></strong></p>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,78 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Marcas · TechStore</ui:define>
+    <ui:define name="content">
+        <h:form id="marcasAccionesForm">
+            <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Productos &gt; <span aria-current="page">Marcas</span></nav>
+            <div class="techstore-module-heading">
+                <h1 class="module-title mb-0">Marcas</h1>
+                <p:commandButton value="Agregar nuevo" action="#{marcasBean.prepararNuevo}"
+                                 process="@this" resetValues="true"
+                                 update=":marcaDialogForm:dialogFields :marcaDialogForm:mensajes"
+                                 oncomplete="if (args &amp;&amp; args.dialogReady) PF('marcaDialog').show();"
+                                 styleClass="btn btn-primary"  icon="pi pi-plus" iconPos="left"/>
+            </div>
+        </h:form>
+        <p:dialog id="marcaDialog" widgetVar="marcaDialog"
+                  header="#{marcasBean.editando ? 'Editar marca' : 'Agregar marca'}"
+                  modal="true" closable="true" closeOnEscape="true" draggable="false" resizable="false"
+                  my="center" position="center" responsive="true" fitViewport="true" width="720"
+                  appendTo="@(body)" styleClass="techstore-form-dialog"
+                  visible="#{marcasBean.editando}">
+            <h:form id="marcaDialogForm">
+                <p:messages id="mensajes" severity="error,fatal" showDetail="true" skipDetailIfEqualsSummary="true" closable="true" />
+                <p:outputPanel id="dialogFields">
+                    <h:inputHidden id="marcaId" value="#{marcasBean.marca.id}" />
+                    <div class="techstore-form">
+                        <p:outputLabel for="nombre" value="Nombre" styleClass="required-label" />
+                        <p:inputText id="nombre" value="#{marcasBean.marca.nombre}" maxlength="50" required="true" styleClass="form-control" />
+                        <p:outputLabel for="descripcion" value="Descripción" styleClass="optional-label" />
+                        <p:inputTextarea id="descripcion" value="#{marcasBean.marca.descripcion}" maxlength="2000" rows="3" styleClass="form-control" />
+                        <p:outputLabel for="origen" value="Origen" styleClass="optional-label" />
+                        <p:inputText id="origen" value="#{marcasBean.marca.origen}" maxlength="100" styleClass="form-control" />
+                    </div>
+                </p:outputPanel>
+                <div class="techstore-dialog-actions">
+                    <p:commandButton value="Guardar" action="#{marcasBean.guardar}" process="@form"
+                                     update="@form :marcasTablaForm:tabla :notificaciones :guardadoExitoso"
+                                     oncomplete="if (args &amp;&amp; args.guardado) PF('marcaDialog').hide();"
+                                     styleClass="btn btn-primary"  icon="pi pi-save" iconPos="left"/>
+                    <p:commandButton value="Cancelar" type="button" onclick="PF('marcaDialog').hide();"
+                                     styleClass="btn btn-outline-secondary"  icon="pi pi-times" iconPos="left"/>
+                </div>
+            </h:form>
+        </p:dialog>
+
+        <div class="table-responsive tabla-scroll">
+            <h:form id="marcasTablaForm">
+                <p:dataTable id="tabla" value="#{marcasBean.marcas}" var="marca" paginator="#{marcasBean.marcas.size() gt 10}" rows="10"
+                             emptyMessage="Aún no hay marcas registradas." responsiveLayout="scroll"
+                             tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-catalogo">
+                    <p:column headerText="Marca" sortBy="#{marca.nombre}"><h:outputText value="#{marca.nombre}" /></p:column>
+                    <p:column headerText="Descripción"><h:outputText value="#{marca.descripcion}" /></p:column>
+                    <p:column headerText="Origen"><h:outputText value="#{marca.origen}" /></p:column>
+                    <p:column headerText="Acciones" styleClass="columna-acciones">
+                        <div class="techstore-actions">
+                            <p:commandButton value="Editar" title="Editar marca" ariaLabel="Editar marca" action="#{marcasBean.prepararEdicion(marca.id)}"
+                                             process="@this" resetValues="true"
+                                             update=":marcaDialogForm:dialogFields :marcaDialogForm:mensajes"
+                                             oncomplete="if (args &amp;&amp; args.dialogReady) PF('marcaDialog').show();"
+                                             styleClass="btn-accion btn btn-outline-primary btn-sm"  icon="pi pi-pencil" iconPos="left"/>
+                            <p:commandButton value="Eliminar" action="#{marcasBean.eliminar(marca.id)}" process="@this"
+                                             update="@form :notificaciones" styleClass="btn-accion btn btn-danger btn-sm"
+                                             icon="pi pi-trash" title="Eliminar" ariaLabel="Eliminar marca">
+                                <p:confirm header="Confirmar eliminación"
+                                           message="¿Eliminar la marca ‘#{marca.nombre}’? Si tiene productos o compras asociadas, se conservará y no podrá eliminarse."
+                                           icon="pi pi-exclamation-triangle" />
+                            </p:commandButton>
+                        </div>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

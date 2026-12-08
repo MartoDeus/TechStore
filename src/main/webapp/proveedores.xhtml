@@ -1,0 +1,295 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Gestión de proveedores · TechStore</ui:define>
+    <ui:define name="content">
+        <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Compras &gt; <span aria-current="page">Proveedores</span></nav>
+        <h1 class="module-title mb-4">Gestión de proveedores</h1>
+
+        <section class="card shadow-sm mb-4 proveedores-registro" aria-labelledby="tituloRegistroProveedor">
+            <div class="card-body">
+                <h2 id="tituloRegistroProveedor" class="h4 mb-3">Registrar proveedor</h2>
+                <h:form id="proveedorRegistroForm">
+                    <p:messages id="registroMensajes" severity="error,fatal" showDetail="true"
+                                skipDetailIfEqualsSummary="true" closable="true" />
+                    <p:outputPanel id="registroCampos">
+                        <div class="proveedor-registro-grid">
+                            <div class="proveedor-campo">
+                                <p:outputLabel for="numDoc" value="RUC" styleClass="required-label" />
+                                <p:inputText id="numDoc" value="#{proveedoresBean.proveedor.numDoc}" required="true"
+                                             maxlength="11" inputmode="numeric" autocomplete="off"
+                                             requiredMessage="Ingresa el RUC del proveedor."
+                                             styleClass="form-control" validatorMessage="El RUC debe tener exactamente 11 dígitos.">
+                                    <f:validateRegex pattern="[0-9]{11}" />
+                                </p:inputText>
+                            </div>
+                            <div class="proveedor-campo">
+                                <p:outputLabel for="nombre" value="Razón social" styleClass="required-label" />
+                                <p:inputText id="nombre" value="#{proveedoresBean.proveedor.nombre}" maxlength="120"
+                                             required="true" requiredMessage="Ingresa la razón social."
+                                             styleClass="form-control" />
+                            </div>
+                            <div class="proveedor-campo">
+                                <p:outputLabel for="personaContacto" value="Persona de contacto" />
+                                <p:inputText id="personaContacto" value="#{proveedoresBean.proveedor.personaContacto}"
+                                             maxlength="120" styleClass="form-control" />
+                            </div>
+                            <div class="proveedor-campo">
+                                <p:outputLabel for="telefono" value="Teléfono" />
+                                <p:inputText id="telefono" value="#{proveedoresBean.proveedor.telefono}" maxlength="20"
+                                             styleClass="form-control" />
+                            </div>
+                            <div class="proveedor-campo">
+                                <p:outputLabel for="correo" value="Correo electrónico" />
+                                <p:inputText id="correo" type="email" value="#{proveedoresBean.proveedor.correo}"
+                                             maxlength="254" styleClass="form-control" />
+                            </div>
+                            <div class="proveedor-campo">
+                                <p:outputLabel for="direccion" value="Dirección" />
+                                <p:inputText id="direccion" value="#{proveedoresBean.proveedor.direccion}" maxlength="255"
+                                             styleClass="form-control" />
+                            </div>
+                            <div class="proveedor-campo">
+                                <p:outputLabel for="estado" value="Estado" styleClass="required-label" />
+                                <p:selectOneMenu id="estado" value="#{proveedoresBean.proveedor.estado}" required="true"
+                                                 styleClass="w-100" requiredMessage="Selecciona el estado del proveedor.">
+                                    <f:selectItem itemLabel="Activo" itemValue="ACTIVO" />
+                                    <f:selectItem itemLabel="Inactivo" itemValue="INACTIVO" />
+                                </p:selectOneMenu>
+                            </div>
+                            <div class="proveedor-campo proveedor-campo-completo">
+                                <p:outputLabel for="observaciones" value="Observaciones" />
+                                <p:inputTextarea id="observaciones" value="#{proveedoresBean.proveedor.observaciones}"
+                                                 maxlength="2000" rows="2" autoResize="false" styleClass="form-control" />
+                            </div>
+                        </div>
+                    </p:outputPanel>
+                    <div class="proveedores-form-actions">
+                        <p:commandButton value="Limpiar" icon="pi pi-eraser" iconPos="left" actionListener="#{proveedoresBean.limpiarFormulario}"
+                                         process="@this" update="registroCampos registroMensajes"
+                                         styleClass="btn btn-outline-primary">
+                            <p:resetInput target="registroCampos" />
+                        </p:commandButton>
+                        <p:commandButton value="Guardar proveedor" icon="pi pi-save" iconPos="left" action="#{proveedoresBean.registrar}"
+                                         process="@form"
+                                         update="@form :proveedoresForm:tablaPanel :proveedoresForm:mensajes :guardadoExitoso"
+                                         styleClass="btn btn-primary" />
+                    </div>
+                </h:form>
+            </div>
+        </section>
+
+        <section class="card shadow-sm proveedores-consulta" aria-labelledby="tituloProveedoresRegistrados">
+            <div class="card-body">
+                <h2 id="tituloProveedoresRegistrados" class="h4 mb-3">Proveedores registrados</h2>
+                <h:form id="proveedoresForm">
+                    <p:messages id="mensajes" severity="error,fatal" showDetail="true"
+                                skipDetailIfEqualsSummary="true" closable="true" />
+                    <h:panelGroup id="tablaPanel" layout="block" rendered="#{empty proveedoresBean.errorCarga}">
+                        <h:panelGroup layout="block" rendered="#{not proveedoresBean.hayProveedores}"
+                                      styleClass="proveedores-empty-state">
+                            <h2 class="h5">Aún no hay proveedores registrados</h2>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" rendered="#{proveedoresBean.hayProveedores}">
+                            <div class="proveedores-filtros">
+                                <div class="col-lg-8">
+                                    <p:outputLabel for="busqueda" value="Buscar proveedor" styleClass="form-label" />
+                                    <p:inputText id="busqueda" value="#{proveedoresBean.busqueda}"
+                                             placeholder="Buscar por RUC o razón social…" styleClass="form-control" autocomplete="off">
+                                        <p:ajax event="keyup" process="@this" update="tablaPanel"
+                                                listener="#{proveedoresBean.buscar}" delay="250" />
+                                    </p:inputText>
+                                </div>
+                                <div class="col-lg-4">
+                                    <p:outputLabel for="filtroEstado" value="Estado" styleClass="form-label" />
+                                    <p:selectOneMenu id="filtroEstado" value="#{proveedoresBean.filtroEstado}" styleClass="w-100">
+                                        <f:selectItem itemLabel="Todos los estados" itemValue="TODOS" />
+                                        <f:selectItem itemLabel="Activos" itemValue="ACTIVO" />
+                                        <f:selectItem itemLabel="Inactivos" itemValue="INACTIVO" />
+                                        <p:ajax event="change" process="@this" update="tablaPanel" listener="#{proveedoresBean.buscar}" />
+                                    </p:selectOneMenu>
+                                </div>
+                            </div>
+                            <div class="table-responsive tabla-scroll">
+                                <p:dataTable id="tabla" value="#{proveedoresBean.proveedoresFiltrados}" var="proveedorFila"
+                                             lazy="true" paginator="#{proveedoresBean.mostrarPaginacion}" rows="10"
+                                             emptyMessage="No hay proveedores que coincidan con la búsqueda y el estado seleccionados."
+                                             responsiveLayout="scroll"
+                                             tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-proveedores">
+                                    <p:column headerText="RUC" field="numDoc" filterable="false" sortBy="#{proveedorFila.numDoc}" styleClass="columna-proveedor-ruc">
+                                        <h:outputText value="#{proveedorFila.numDoc}" />
+                                    </p:column>
+                                    <p:column headerText="Razón social" field="nombre" filterable="false" sortBy="#{proveedorFila.nombre}" styleClass="columna-proveedor-nombre">
+                                        <h:outputText value="#{proveedorFila.nombre}" styleClass="techstore-unit-wrap" />
+                                    </p:column>
+                                    <p:column headerText="Persona de contacto" field="personaContacto" filterable="false" sortBy="#{proveedorFila.personaContacto}" styleClass="columna-proveedor-contacto">
+                                        <h:outputText value="#{empty proveedorFila.personaContacto ? '—' : proveedorFila.personaContacto}" styleClass="techstore-unit-wrap" />
+                                    </p:column>
+                                    <p:column headerText="Teléfono" field="telefono" filterable="false" sortBy="#{proveedorFila.telefono}" styleClass="columna-proveedor-telefono">
+                                        <h:outputText value="#{empty proveedorFila.telefono ? '—' : proveedorFila.telefono}" />
+                                    </p:column>
+                                    <p:column headerText="Correo electrónico" field="correo" filterable="false" sortBy="#{proveedorFila.correo}" styleClass="columna-proveedor-correo">
+                                        <h:outputText value="#{empty proveedorFila.correo ? '—' : proveedorFila.correo}" styleClass="techstore-unit-wrap" />
+                                    </p:column>
+                                    <p:column headerText="Dirección" field="direccion" filterable="false" sortBy="#{proveedorFila.direccion}" styleClass="columna-proveedor-direccion">
+                                        <h:outputText value="#{empty proveedorFila.direccion ? '—' : proveedorFila.direccion}" styleClass="techstore-unit-wrap" />
+                                    </p:column>
+                                    <p:column headerText="Estado" field="estado" filterable="false" sortBy="#{proveedorFila.estado}" styleClass="columna-proveedor-estado">
+                                        <h:outputText value="Activo" rendered="#{proveedorFila.estado eq 'ACTIVO'}"
+                                                      styleClass="badge rounded-pill text-bg-success" />
+                                        <h:outputText value="Inactivo" rendered="#{proveedorFila.estado eq 'INACTIVO'}"
+                                                      styleClass="badge rounded-pill text-bg-secondary" />
+                                    </p:column>
+                                    <p:column headerText="Acciones" styleClass="columna-proveedor-acciones">
+                                        <div class="techstore-actions proveedores-icon-actions">
+                                            <p:commandButton value="" title="Ver proveedor" ariaLabel="Ver proveedor"
+                                                             icon="pi pi-eye" iconPos="left" actionListener="#{proveedoresBean.prepararDetalle(proveedorFila.id)}"
+                                                             process="@this" update=":proveedorDetalleForm:detalleFields"
+                                                             oncomplete="if (args &amp;&amp; args.dialogReady) PF('proveedorDetalleDialog').show();"
+                                                             styleClass="btn-accion btn btn-outline-primary btn-sm" />
+                                            <p:commandButton value="" title="Editar proveedor" ariaLabel="Editar proveedor"
+                                                             icon="pi pi-pencil" iconPos="left" actionListener="#{proveedoresBean.prepararEdicion(proveedorFila.id)}"
+                                                             process="@this" resetValues="true"
+                                                             update=":proveedorDialogForm:dialogFields :proveedorDialogForm:mensajes"
+                                                             oncomplete="if (args &amp;&amp; args.dialogReady) PF('proveedorDialog').show();"
+                                                             styleClass="btn-accion btn btn-outline-primary btn-sm" />
+                                            <p:commandButton value="" title="Desactivar proveedor" ariaLabel="Desactivar proveedor"
+                                                             icon="pi pi-ban" iconPos="left" rendered="#{proveedorFila.estado eq 'ACTIVO'}"
+                                                             actionListener="#{proveedoresBean.prepararDesactivacion(proveedorFila.id)}"
+                                                             process="@this" update=":proveedorDesactivarForm:confirmacion"
+                                                             oncomplete="if (args &amp;&amp; args.confirmacionLista) PF('proveedorDesactivarDialog').show();"
+                                                             styleClass="btn-accion btn btn-danger btn-sm" />
+                                            <p:commandButton value="" title="Activar proveedor" ariaLabel="Activar proveedor"
+                                                             icon="pi pi-check-circle" iconPos="left" rendered="#{proveedorFila.estado eq 'INACTIVO'}"
+                                                             actionListener="#{proveedoresBean.activar(proveedorFila.id)}"
+                                                             process="@this" update="tablaPanel mensajes :guardadoExitoso"
+                                                             styleClass="btn-accion btn btn-primary btn-sm" />
+                                        </div>
+                                    </p:column>
+                                </p:dataTable>
+                            </div>
+                        </h:panelGroup>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{not empty proveedoresBean.errorCarga}" styleClass="alert alert-danger">
+                        <h:outputText value="#{proveedoresBean.errorCarga}" />
+                    </h:panelGroup>
+                </h:form>
+            </div>
+        </section>
+
+        <p:dialog id="proveedorDialog" widgetVar="proveedorDialog"
+                  header="Editar proveedor" modal="true" closable="true" closeOnEscape="true"
+                  draggable="false" resizable="false" my="center" position="center"
+                  responsive="true" fitViewport="true" width="720"
+                  appendTo="@(body)" styleClass="techstore-form-dialog">
+            <h:form id="proveedorDialogForm">
+                <p:messages id="mensajes" severity="error,fatal" showDetail="true"
+                            skipDetailIfEqualsSummary="true" closable="true" />
+                <p:outputPanel id="dialogFields">
+                    <h:inputHidden id="proveedorId" value="#{proveedoresBean.proveedor.id}" />
+                    <div class="proveedor-registro-grid">
+                        <div class="proveedor-campo">
+                            <p:outputLabel for="numDoc" value="RUC" styleClass="required-label" />
+                            <p:inputText id="numDoc" value="#{proveedoresBean.proveedor.numDoc}" required="true"
+                                         maxlength="11" inputmode="numeric" autocomplete="off"
+                                         requiredMessage="Ingresa el RUC del proveedor."
+                                         validatorMessage="El RUC debe tener exactamente 11 dígitos." styleClass="form-control">
+                                <f:validateRegex pattern="[0-9]{11}" />
+                            </p:inputText>
+                        </div>
+                        <div class="proveedor-campo">
+                            <p:outputLabel for="nombre" value="Razón social" styleClass="required-label" />
+                            <p:inputText id="nombre" value="#{proveedoresBean.proveedor.nombre}" maxlength="120"
+                                         required="true" requiredMessage="Ingresa la razón social." styleClass="form-control" />
+                        </div>
+                        <div class="proveedor-campo">
+                            <p:outputLabel for="personaContacto" value="Persona de contacto" />
+                            <p:inputText id="personaContacto" value="#{proveedoresBean.proveedor.personaContacto}"
+                                         maxlength="120" styleClass="form-control" />
+                        </div>
+                        <div class="proveedor-campo">
+                            <p:outputLabel for="telefono" value="Teléfono" />
+                            <p:inputText id="telefono" value="#{proveedoresBean.proveedor.telefono}" maxlength="20" styleClass="form-control" />
+                        </div>
+                        <div class="proveedor-campo">
+                            <p:outputLabel for="correo" value="Correo electrónico" />
+                            <p:inputText id="correo" type="email" value="#{proveedoresBean.proveedor.correo}"
+                                         maxlength="254" styleClass="form-control" />
+                        </div>
+                        <div class="proveedor-campo">
+                            <p:outputLabel for="direccion" value="Dirección" />
+                            <p:inputText id="direccion" value="#{proveedoresBean.proveedor.direccion}" maxlength="255" styleClass="form-control" />
+                        </div>
+                        <div class="proveedor-campo">
+                            <p:outputLabel for="estado" value="Estado" styleClass="required-label" />
+                            <p:selectOneMenu id="estado" value="#{proveedoresBean.proveedor.estado}" required="true" styleClass="w-100">
+                                <f:selectItem itemLabel="Activo" itemValue="ACTIVO" />
+                                <f:selectItem itemLabel="Inactivo" itemValue="INACTIVO" />
+                            </p:selectOneMenu>
+                        </div>
+                        <div class="proveedor-campo proveedor-campo-completo">
+                            <p:outputLabel for="observaciones" value="Observaciones" />
+                            <p:inputTextarea id="observaciones" value="#{proveedoresBean.proveedor.observaciones}"
+                                             maxlength="2000" rows="3" autoResize="false" styleClass="form-control" />
+                        </div>
+                    </div>
+                </p:outputPanel>
+                <div class="techstore-dialog-actions">
+                    <p:commandButton value="Guardar cambios" icon="pi pi-save" iconPos="left" action="#{proveedoresBean.guardar}" process="@form"
+                                     update="@form :proveedoresForm:tablaPanel :proveedoresForm:mensajes :guardadoExitoso"
+                                     oncomplete="if (args &amp;&amp; args.guardado) PF('proveedorDialog').hide();"
+                                     styleClass="btn btn-primary" />
+                    <p:commandButton value="Cancelar" type="button" onclick="PF('proveedorDialog').hide();"
+                                     styleClass="btn btn-outline-primary"  icon="pi pi-times" iconPos="left"/>
+                </div>
+            </h:form>
+        </p:dialog>
+
+        <p:dialog id="proveedorDetalleDialog" widgetVar="proveedorDetalleDialog" header="Detalle del proveedor"
+                  modal="true" closable="true" closeOnEscape="true" draggable="false" resizable="false"
+                  my="center" position="center" responsive="true" fitViewport="true" width="720"
+                  appendTo="@(body)" styleClass="techstore-form-dialog techstore-dialog-detail">
+            <h:form id="proveedorDetalleForm">
+                <p:outputPanel id="detalleFields" layout="block" styleClass="proveedor-detalle-grid">
+                    <div><strong>Razón social</strong><br /><h:outputText value="#{proveedoresBean.proveedorDetalle.nombre}" /></div>
+                    <div><strong>RUC</strong><br /><h:outputText value="#{proveedoresBean.proveedorDetalle.numDoc}" /></div>
+                    <div><strong>Persona de contacto</strong><br /><h:outputText value="#{empty proveedoresBean.proveedorDetalle.personaContacto ? '—' : proveedoresBean.proveedorDetalle.personaContacto}" /></div>
+                    <div><strong>Teléfono</strong><br /><h:outputText value="#{empty proveedoresBean.proveedorDetalle.telefono ? '—' : proveedoresBean.proveedorDetalle.telefono}" /></div>
+                    <div><strong>Correo electrónico</strong><br /><h:outputText value="#{empty proveedoresBean.proveedorDetalle.correo ? '—' : proveedoresBean.proveedorDetalle.correo}" /></div>
+                    <div><strong>Estado</strong><br /><h:outputText value="#{proveedoresBean.proveedorDetalle.estado eq 'ACTIVO' ? 'Activo' : 'Inactivo'}" /></div>
+                    <div class="proveedor-detalle-completo"><strong>Dirección</strong><br /><h:outputText value="#{empty proveedoresBean.proveedorDetalle.direccion ? '—' : proveedoresBean.proveedorDetalle.direccion}" /></div>
+                    <div class="proveedor-detalle-completo"><strong>Observaciones</strong><br /><h:outputText value="#{empty proveedoresBean.proveedorDetalle.observaciones ? '—' : proveedoresBean.proveedorDetalle.observaciones}" /></div>
+                    <div><strong>Fecha de creación</strong><br /><h:outputText value="#{proveedoresBean.proveedorDetalle.fechaCreacion}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" /></h:outputText></div>
+                    <div><strong>Última actualización</strong><br /><h:outputText value="#{proveedoresBean.proveedorDetalle.fechaActualizacion}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" /></h:outputText></div>
+                </p:outputPanel>
+                <div class="techstore-dialog-actions">
+                    <p:commandButton value="Cerrar" type="button" onclick="PF('proveedorDetalleDialog').hide();"
+                                     styleClass="btn btn-outline-primary"  icon="pi pi-times" iconPos="left"/>
+                </div>
+            </h:form>
+        </p:dialog>
+
+        <p:dialog id="proveedorDesactivarDialog" widgetVar="proveedorDesactivarDialog" header="Confirmar desactivación"
+                  modal="true" closable="true" closeOnEscape="true" draggable="false" resizable="false"
+                  my="center" position="center" responsive="true" fitViewport="true" width="520"
+                  appendTo="@(body)" styleClass="techstore-form-dialog">
+            <h:form id="proveedorDesactivarForm">
+                <h:panelGroup id="confirmacion" layout="block">
+                    <p>¿Desactivar a <strong><h:outputText value="#{proveedoresBean.proveedorPendienteDesactivar.nombre}" /></strong>?</p>
+                    <p class="mb-0">La ficha y el RUC se conservarán para futuras compras.</p>
+                </h:panelGroup>
+                <div class="techstore-dialog-actions">
+                    <p:commandButton value="Desactivar proveedor" action="#{proveedoresBean.desactivar}" process="@form"
+                                     update=":proveedoresForm:tablaPanel :proveedoresForm:mensajes :guardadoExitoso"
+                                     oncomplete="if (args &amp;&amp; args.estadoCambiado) PF('proveedorDesactivarDialog').hide();"
+                                     styleClass="btn btn-danger"  icon="pi pi-ban" iconPos="left"/>
+                    <p:commandButton value="Cancelar" type="button" onclick="PF('proveedorDesactivarDialog').hide();"
+                                     styleClass="btn btn-outline-primary"  icon="pi pi-times" iconPos="left"/>
+                </div>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

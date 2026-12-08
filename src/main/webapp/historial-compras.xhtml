@@ -1,0 +1,131 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Historial de compras · TechStore</ui:define>
+    <ui:define name="content">
+        <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Compras &gt; <span aria-current="page">Historial de compras</span></nav>
+        <div class="techstore-module-heading historial-compras-heading">
+            <h1 class="module-title mb-0">Historial de compras</h1>
+            <p:button value="Nueva compra" icon="pi pi-truck" iconPos="left" outcome="/compras.xhtml" styleClass="btn btn-primary" />
+        </div>
+        <h:panelGroup rendered="#{not empty historialComprasBean.errorCarga}" layout="block" styleClass="alert alert-danger">
+            <h:outputText value="#{historialComprasBean.errorCarga}" />
+        </h:panelGroup>
+        <h:form id="historialForm">
+            <p:messages id="mensajes" showDetail="true" closable="true" />
+            <h:panelGroup id="resumenCompra" layout="block">
+            <div class="dashboard-summary historial-compras-kpis mb-4">
+                <section class="card shadow-sm"><div class="card-body"><div>Compras vigentes</div><div class="summary-value">#{historialComprasBean.totalComprasValidas}</div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Equipos comprados vigentes</div><div class="summary-value">#{historialComprasBean.totalEquiposValidos}</div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Importe vigente</div><div class="summary-value"><h:outputText value="#{historialComprasBean.importeValido}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Compras anuladas</div><div class="summary-value">#{historialComprasBean.totalAnuladas}</div></div></section>
+            </div>
+            </h:panelGroup>
+            <section class="card shadow-sm mb-4"><div class="card-body">
+                <h2 class="h4">Consultar compras</h2>
+                <div class="historial-compras-filtros">
+                    <div class="historial-compras-desde"><p:outputLabel for="desde" value="Desde"/><p:datePicker id="desde" value="#{historialComprasBean.desde}" pattern="dd/MM/yyyy" showIcon="true" styleClass="w-100" /></div>
+                    <div class="historial-compras-hasta"><p:outputLabel for="hasta" value="Hasta"/><p:datePicker id="hasta" value="#{historialComprasBean.hasta}" pattern="dd/MM/yyyy" showIcon="true" styleClass="w-100" /></div>
+                    <div class="historial-compras-proveedor"><p:outputLabel for="proveedor" value="Proveedor"/><p:selectOneMenu id="proveedor" value="#{historialComprasBean.proveedorId}" styleClass="w-100"><f:selectItem itemLabel="Todos los proveedores" itemValue="0"/><f:selectItems value="#{historialComprasBean.proveedores}" var="prov" itemValue="#{prov.id}" itemLabel="#{prov.nombre}"/></p:selectOneMenu></div>
+                    <div class="historial-compras-estado"><p:outputLabel for="estado" value="Estado"/><p:selectOneMenu id="estado" value="#{historialComprasBean.estado}" styleClass="w-100"><f:selectItem itemLabel="Todos" itemValue="TODOS"/><f:selectItem itemLabel="Vigentes" itemValue="REGISTRADA"/><f:selectItem itemLabel="Anuladas" itemValue="ANULADA"/></p:selectOneMenu></div>
+                    <div class="historial-compras-busqueda"><p:outputLabel for="criterio" value="Buscar compra"/><p:inputText id="criterio" value="#{historialComprasBean.criterio}" maxlength="100" placeholder="ID, RUC, proveedor o comprobante" styleClass="form-control"/></div>
+                    <div class="historial-compras-boton"><p:commandButton value="Buscar" icon="pi pi-search" iconPos="left" action="#{historialComprasBean.cargar}" process="@form" update="tabla resumen mensajes" styleClass="btn btn-primary"/></div>
+                </div>
+            </div></section>
+            <h:panelGroup id="resumen" layout="block" styleClass="text-secondary small mb-2"><h:outputText value="#{historialComprasBean.cantidadResultados} #{historialComprasBean.cantidadResultados eq 1 ? 'compra encontrada' : 'compras encontradas'}"/></h:panelGroup>
+            <div class="table-responsive tabla-scroll">
+                <p:dataTable id="tabla" value="#{historialComprasBean.compras}" var="compra" lazy="true" paginator="#{historialComprasBean.compras.rowCount gt 10}" rows="10"
+                             paginatorPosition="bottom" rowsPerPageTemplate="10,20,50" sortMode="multiple"
+                             emptyMessage="No hay compras que coincidan con los filtros." responsiveLayout="scroll"
+                             tableStyleClass="table table-striped align-middle tabla-estandar tabla-compras-historial">
+                    <p:column headerText="ID" field="id" filterable="false" sortBy="#{compra.id}" styleClass="text-nowrap"><h:outputText value="#{compra.id}"/></p:column>
+                    <p:column headerText="Fecha" field="fechaCompra" filterable="false" sortBy="#{compra.fechaCompra}" styleClass="text-nowrap"><h:outputText value="#{compra.fechaCompra}"><f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/></h:outputText></p:column>
+                    <p:column headerText="Proveedor" field="proveedor" filterable="false" sortBy="#{compra.proveedor}"><h:outputText value="#{compra.proveedor}"/></p:column>
+                    <p:column headerText="RUC" field="rucProveedor" filterable="false" sortBy="#{compra.rucProveedor}" styleClass="text-nowrap"><h:outputText value="#{compra.rucProveedor}"/></p:column>
+                    <p:column headerText="Comprobante" field="numeroComprobante" filterable="false" sortBy="#{compra.numeroComprobante}"><h:outputText value="#{compra.tipoComprobante} #{compra.numeroComprobante}"/></p:column>
+                    <p:column headerText="Equipos" field="totalEquipos" filterable="false" sortBy="#{compra.totalEquipos}" styleClass="text-end"><h:outputText value="#{compra.totalEquipos}"/></p:column>
+                    <p:column headerText="Importe" field="importeTotal" filterable="false" sortBy="#{compra.importeTotal}" styleClass="text-nowrap text-end"><h:outputText value="#{compra.importeTotal}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></p:column>
+                    <p:column headerText="Estado" field="estado" filterable="false" sortBy="#{compra.estado}"><span class="badge #{compra.estado eq 'REGISTRADA' ? 'text-bg-success' : 'text-bg-secondary'}"><h:outputText value="#{compra.estado eq 'REGISTRADA' ? 'Vigente' : 'Anulada'}"/></span></p:column>
+                    <p:column headerText="Acciones" styleClass="columna-acciones">
+                        <div class="techstore-actions">
+                            <p:commandButton icon="pi pi-eye" iconPos="left" title="Ver detalle" ariaLabel="Ver detalle" actionListener="#{historialComprasBean.ver(compra.id)}" process="@this" update=":historialForm:detalleDialogContent" oncomplete="PF('compraDetalleDialog').show()" styleClass="btn btn-outline-primary btn-sm btn-accion" />
+                            <p:commandButton rendered="#{compra.estado eq 'REGISTRADA'}" icon="pi pi-ban" iconPos="left" title="Anular compra" ariaLabel="Anular compra" actionListener="#{historialComprasBean.prepararAnulacion(compra.id)}" process="@this" update=":historialForm:anularContent" oncomplete="PF('anularCompraDialog').show()" styleClass="btn btn-danger btn-sm btn-accion" />
+                        </div>
+                    </p:column>
+                </p:dataTable>
+            </div>
+            <p:dialog id="detalleDialog" widgetVar="compraDetalleDialog" header="Detalle de compra" modal="true" closable="true" closeOnEscape="true" responsive="true" fitViewport="true" width="1120" styleClass="techstore-form-dialog techstore-dialog-wide techstore-dialog-purchase-detail">
+                <h:panelGroup id="detalleDialogContent" layout="block">
+                    <ui:fragment rendered="#{not empty historialComprasBean.seleccionada}">
+                    <div class="compra-detalle-resumen mb-3">
+                        <div><strong>Compra:</strong> #{historialComprasBean.seleccionada.id} · #{historialComprasBean.seleccionada.estado}</div>
+                        <div><strong>Fecha:</strong> <h:outputText value="#{historialComprasBean.seleccionada.fechaCompra}"><f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/></h:outputText></div>
+                        <div><strong>Proveedor:</strong> #{historialComprasBean.seleccionada.proveedor} · RUC #{historialComprasBean.seleccionada.rucProveedor}</div>
+                        <div><strong>Comprobante:</strong> #{historialComprasBean.seleccionada.tipoComprobante} #{historialComprasBean.seleccionada.numeroComprobante}</div>
+                        <div><strong>Usuario responsable:</strong> #{empty historialComprasBean.seleccionada.usuarioRegistro ? 'No registrado' : historialComprasBean.seleccionada.usuarioRegistro}</div>
+                        <div><strong>Cantidad total adquirida:</strong> #{historialComprasBean.seleccionada.totalEquipos}</div>
+                        <div><strong>Importe total:</strong> <h:outputText value="#{historialComprasBean.seleccionada.importeTotal}"><f:convertNumber type="currency" currencySymbol="S/ "/></h:outputText></div>
+                        <div class="compra-detalle-observaciones"><strong>Observaciones:</strong> #{empty historialComprasBean.seleccionada.observaciones ? '—' : historialComprasBean.seleccionada.observaciones}</div>
+                        <h:panelGroup rendered="#{historialComprasBean.seleccionada.estado eq 'ANULADA'}" layout="block" styleClass="col-12 alert alert-secondary mb-0">
+                            Anulada el <h:outputText value="#{historialComprasBean.seleccionada.fechaAnulacion}"><f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/></h:outputText>
+                            por #{empty historialComprasBean.seleccionada.usuarioAnulacion ? 'usuario no disponible' : historialComprasBean.seleccionada.usuarioAnulacion}. Motivo: #{historialComprasBean.seleccionada.motivoAnulacion}
+                        </h:panelGroup>
+                    </div>
+                    <p:tabView id="detalleCompraTabs" dynamic="true" cache="true" styleClass="compra-detalle-tabs">
+                        <p:tab title="Productos adquiridos">
+                            <div class="table-responsive tabla-scroll">
+                                <p:dataTable value="#{historialComprasBean.seleccionada.detalles}" var="linea" responsiveLayout="scroll" tableStyleClass="table table-striped align-middle tabla-estandar tabla-detalle-compra-lineas">
+                                    <p:column headerText="Producto" styleClass="col-compra-linea-producto">#{linea.producto}</p:column>
+                                    <p:column headerText="Categoría" styleClass="col-compra-linea-categoria">#{linea.categoria}</p:column>
+                                    <p:column headerText="Marca" styleClass="col-compra-linea-marca">#{linea.marca}</p:column>
+                                    <p:column headerText="Cantidad" styleClass="columna-cantidad col-compra-linea-cantidad">#{linea.cantidad}</p:column>
+                                    <p:column headerText="Costo unitario histórico" styleClass="columna-importe col-compra-linea-costo"><h:outputText value="#{linea.costoUnitario}"><f:convertNumber type="currency" currencySymbol="S/ "/></h:outputText></p:column>
+                                    <p:column headerText="Precio de venta histórico" styleClass="columna-importe col-compra-linea-precio"><h:outputText value="#{linea.precioVenta}"><f:convertNumber type="currency" currencySymbol="S/ "/></h:outputText></p:column>
+                                    <p:column headerText="Subtotal" styleClass="columna-importe col-compra-linea-subtotal"><h:outputText value="#{linea.subtotal}"><f:convertNumber type="currency" currencySymbol="S/ "/></h:outputText></p:column>
+                                </p:dataTable>
+                            </div>
+                        </p:tab>
+                        <p:tab title="Unidades individuales">
+                            <div class="unidades-compra-filtros mb-3">
+                                <div><p:outputLabel for="busquedaUnidad" value="Buscar unidad" styleClass="form-label"/>
+                                    <p:inputText id="busquedaUnidad" value="#{historialComprasBean.busquedaUnidad}" placeholder="ID, producto, código o serie" styleClass="form-control">
+                                        <p:ajax event="keyup" delay="300" process="@this" update=":historialForm:detalleCompraTabs:unidadesTabla" listener="#{historialComprasBean.filtrarUnidades}"/>
+                                    </p:inputText>
+                                </div>
+                                <div><p:outputLabel for="estadoUnidad" value="Estado actual" styleClass="form-label"/>
+                                    <p:selectOneMenu id="estadoUnidad" value="#{historialComprasBean.estadoUnidad}" styleClass="w-100">
+                                        <f:selectItem itemValue="TODOS" itemLabel="Todos los estados"/>
+                                        <f:selectItems value="#{historialComprasBean.estadosUnidades}" var="estadoDisponible" itemValue="#{estadoDisponible}" itemLabel="#{estadoDisponible}"/>
+                                        <p:ajax event="change" process="@this" update=":historialForm:detalleCompraTabs:unidadesTabla" listener="#{historialComprasBean.filtrarUnidades}"/>
+                                    </p:selectOneMenu>
+                                </div>
+                            </div>
+                            <div class="table-responsive tabla-scroll">
+                                <p:dataTable id="unidadesTabla" value="#{historialComprasBean.unidadesFiltradas}" var="unidad" paginator="#{historialComprasBean.unidadesFiltradas.size() gt 10}" rows="10" rowsPerPageTemplate="10,25,50" paginatorPosition="bottom" responsiveLayout="scroll" emptyMessage="No hay unidades que coincidan con los filtros." tableStyleClass="table table-striped align-middle tabla-estandar tabla-unidades-compra">
+                                    <p:column headerText="ID interno" styleClass="col-unidad-id"><h:outputText value="#{unidad.id}"/></p:column>
+                                    <p:column headerText="Producto" styleClass="col-unidad-producto"><h:outputText value="#{unidad.producto}"/></p:column>
+                                    <p:column headerText="Código" styleClass="col-unidad-codigo"><h:outputText value="#{empty unidad.codigoInventario ? 'Pendiente' : unidad.codigoInventario}"/></p:column>
+                                    <p:column headerText="Número de serie" styleClass="col-unidad-serie"><h:outputText value="#{empty unidad.numeroSerie ? 'Pendiente' : unidad.numeroSerie}"/></p:column>
+                                    <p:column headerText="Estado actual" styleClass="col-unidad-estado"><h:outputText value="#{unidad.estado}"/></p:column>
+                                </p:dataTable>
+                            </div>
+                        </p:tab>
+                    </p:tabView>
+                    </ui:fragment>
+                </h:panelGroup>
+                <f:facet name="footer"><p:commandButton type="button" value="Cerrar" icon="pi pi-times" iconPos="left" onclick="PF('compraDetalleDialog').hide()" styleClass="btn btn-outline-secondary"/></f:facet>
+            </p:dialog>
+            <p:dialog id="anularDialog" widgetVar="anularCompraDialog" header="Confirmar anulación de compra" modal="true" closable="true" closeOnEscape="true" responsive="true" fitViewport="true" width="560" styleClass="techstore-confirm-dialog">
+                <h:panelGroup id="anularContent" layout="block">
+                    <p class="alert alert-warning">¿Confirmas anular la compra ##{historialComprasBean.compraIdAnular}? Quedará en el historial y sus equipos se excluirán del inventario vendible. No se eliminarán registros.</p>
+                    <p:outputLabel for="motivo" value="Motivo de anulación" styleClass="required-label"/>
+                    <p:inputTextarea id="motivo" value="#{historialComprasBean.motivoAnulacion}" maxlength="500" rows="4" required="true" requiredMessage="Ingresa el motivo de anulación." styleClass="form-control" />
+                    <div class="techstore-dialog-actions mt-3">
+                        <p:commandButton value="Volver" icon="pi pi-arrow-left" iconPos="left" type="button" onclick="PF('anularCompraDialog').hide()" styleClass="btn btn-outline-primary" />
+                        <p:commandButton value="Anular compra" icon="pi pi-ban" iconPos="left" action="#{historialComprasBean.anular}" process="anularContent" update="tabla resumen resumenCompra mensajes" oncomplete="if (args.anulada) PF('anularCompraDialog').hide()" styleClass="btn btn-danger" />
+                    </div>
+                </h:panelGroup>
+            </p:dialog>
+        </h:form>
+    </ui:define>
+</ui:composition>

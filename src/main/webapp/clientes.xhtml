@@ -1,0 +1,67 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets" xmlns:p="primefaces" template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Gestión de clientes · TechStore</ui:define>
+    <ui:define name="content">
+        <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Clientes &gt; <span aria-current="page">Gestión de clientes</span></nav>
+        <h:form id="clientesForm">
+            <div class="techstore-module-heading mb-3">
+                <h1 class="module-title mb-0">Gestión de clientes</h1>
+                <p:commandButton value="Agregar cliente" actionListener="#{clientesBean.prepararNuevoCliente}" process="@this"
+                                 update=":clienteDialogForm" oncomplete="if (args &amp;&amp; args.dialogReady) PF('clienteComercialDialog').show();"
+                                 styleClass="btn btn-primary" icon="pi pi-plus" iconPos="left" />
+            </div>
+            <p:messages id="mensajes" severity="error,warn" showDetail="false" closable="true" />
+            <h:panelGroup id="errorCargaPanel" layout="block">
+                <h:panelGroup rendered="#{not empty clientesBean.errorCarga}" styleClass="alert alert-danger"><h:outputText value="#{clientesBean.errorCarga}" /></h:panelGroup>
+            </h:panelGroup>
+            <h:panelGroup id="indicadores" layout="block" styleClass="row g-3 dashboard-summary mb-4">
+                <div class="col-12 col-md-4"><div class="card shadow-sm"><div class="card-body"><div>Clientes registrados</div><div class="summary-value">#{clientesBean.total}</div></div></div></div>
+                <div class="col-12 col-md-4"><div class="card shadow-sm"><div class="card-body"><div>Activos</div><div class="summary-value">#{clientesBean.activos}</div></div></div></div>
+                <div class="col-12 col-md-4"><div class="card shadow-sm"><div class="card-body"><div>Inactivos</div><div class="summary-value">#{clientesBean.inactivos}</div></div></div></div>
+            </h:panelGroup>
+            <h:panelGroup id="tablaPanel" layout="block">
+                <h:panelGroup rendered="#{not empty clientesBean.errorCarga}" layout="block" />
+                <h:panelGroup rendered="#{empty clientesBean.errorCarga}" layout="block">
+                    <div class="row g-2 mb-3 align-items-end">
+                        <div class="col-12 col-md-8"><p:outputLabel for="busqueda" value="Buscar cliente"/><p:inputText id="busqueda" value="#{clientesBean.busqueda}" placeholder="Documento o nombre..." styleClass="form-control"><p:ajax event="keyup" process="@this" update="tabla" listener="#{clientesBean.buscar}" delay="300" /></p:inputText></div>
+                        <div class="col-12 col-md-4"><p:outputLabel for="estadoFiltro" value="Estado"/><p:selectOneMenu id="estadoFiltro" value="#{clientesBean.filtroEstado}" styleClass="w-100"><f:selectItem itemLabel="Todos" itemValue="TODOS"/><f:selectItem itemLabel="Activos" itemValue="ACTIVO"/><f:selectItem itemLabel="Inactivos" itemValue="INACTIVO"/><p:ajax event="change" process="@this" update="tabla" listener="#{clientesBean.buscar}"/></p:selectOneMenu></div>
+                    </div>
+                    <div class="table-responsive tabla-scroll">
+                        <p:dataTable id="tabla" value="#{clientesBean.clientes}" var="cliente" lazy="true" paginator="#{clientesBean.mostrarPaginacion}" rows="10" rowsPerPageTemplate="10,20,50" emptyMessage="No hay clientes que coincidan con la búsqueda." responsiveLayout="scroll" tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-detallada tabla-clientes">
+                            <p:column headerText="Cliente" sortBy="#{cliente.razonSoc}"><h:outputText value="#{cliente.razonSoc}"/></p:column>
+                            <p:column headerText="Documento" sortBy="#{cliente.numDoc}" styleClass="columna-documento"><h:outputText value="#{cliente.tipoDoc} #{cliente.numDoc}"/></p:column>
+                            <p:column headerText="Teléfono" sortBy="#{cliente.telefono}" styleClass="columna-telefono"><h:outputText value="#{empty cliente.telefono ? '—' : cliente.telefono}"/></p:column>
+                            <p:column headerText="Dirección" sortBy="#{cliente.direccion}"><h:outputText value="#{empty cliente.direccion ? '—' : cliente.direccion}"/></p:column>
+                            <p:column headerText="Estado" sortBy="#{cliente.estado}"><span class="badge rounded-pill #{cliente.estado eq 'ACTIVO' ? 'text-bg-success' : 'text-bg-secondary'}">#{cliente.estado eq 'ACTIVO' ? 'Activo' : 'Inactivo'}</span></p:column>
+                            <p:column headerText="Acciones" styleClass="columna-acciones"><div class="techstore-actions">
+                                <p:commandButton title="Ver detalle" ariaLabel="Ver detalle" icon="pi pi-eye" process="@this" actionListener="#{clientesBean.ver(cliente.id)}" update=":clienteDetalleForm" oncomplete="PF('clienteDetalleDialog').show();" styleClass="btn-accion btn btn-outline-secondary btn-sm" />
+                                <p:commandButton title="Editar" ariaLabel="Editar" icon="pi pi-pencil" process="@this" actionListener="#{clientesBean.prepararEdicion(cliente.id)}" update=":clienteDialogForm" oncomplete="if (args &amp;&amp; args.dialogReady) PF('clienteComercialDialog').show();" styleClass="btn-accion btn btn-outline-primary btn-sm" />
+                                <p:commandButton rendered="#{cliente.estado eq 'ACTIVO'}" title="Desactivar" ariaLabel="Desactivar" icon="pi pi-ban" process="@this" actionListener="#{clientesBean.prepararCambioEstado(cliente.id, 'INACTIVO')}" update=":clienteEstado" oncomplete="PF('clienteEstadoDialog').show();" styleClass="btn-accion btn btn-outline-danger btn-sm" />
+                                <p:commandButton rendered="#{cliente.estado eq 'INACTIVO'}" title="Activar" ariaLabel="Activar" icon="pi pi-check-circle" process="@this" actionListener="#{clientesBean.prepararCambioEstado(cliente.id, 'ACTIVO')}" update=":clienteEstado" oncomplete="PF('clienteEstadoDialog').show();" styleClass="btn-accion btn btn-outline-success btn-sm" />
+                            </div></p:column>
+                        </p:dataTable>
+                    </div>
+                </h:panelGroup>
+            </h:panelGroup>
+        </h:form>
+        <p:dialog id="clienteDialog" widgetVar="clienteComercialDialog" header="#{clientesBean.editando ? 'Editar cliente' : 'Agregar cliente'}" modal="true" closable="true" closeOnEscape="true" draggable="false" resizable="false" my="center" position="center" responsive="true" fitViewport="true" width="720" appendTo="@(body)" styleClass="techstore-form-dialog">
+            <h:form id="clienteDialogForm">
+                <p:messages id="dialogMessages" severity="error,fatal" showDetail="true" skipDetailIfEqualsSummary="true" closable="true"/><h:inputHidden id="clienteId" value="#{clientesBean.cliente.id}"/>
+                <div class="techstore-form">
+                    <p:outputLabel for="tipoDoc" value="Tipo de documento" styleClass="required-label"/><p:selectOneMenu id="tipoDoc" value="#{clientesBean.cliente.tipoDoc}" required="true" requiredMessage="Indica el tipo de documento." styleClass="w-100"><f:selectItem itemLabel="Selecciona un tipo" itemValue="" noSelectionOption="true"/><f:selectItem itemLabel="DNI" itemValue="DNI"/><f:selectItem itemLabel="RUC" itemValue="RUC"/><f:selectItem itemLabel="Carné de extranjería" itemValue="CE"/><f:selectItem itemLabel="Pasaporte" itemValue="Pasaporte"/></p:selectOneMenu>
+                    <p:outputLabel for="razonSoc" value="Nombre o razón social" styleClass="required-label"/><p:inputText id="razonSoc" value="#{clientesBean.cliente.razonSoc}" maxlength="120" required="true" requiredMessage="Indica el nombre o razón social." styleClass="form-control"/>
+                    <p:outputLabel for="numDoc" value="Número de documento" styleClass="required-label"/><p:inputText id="numDoc" value="#{clientesBean.cliente.numDoc}" maxlength="20" required="true" requiredMessage="Indica el número de documento." styleClass="form-control"/>
+                    <p:outputLabel for="telefono" value="Teléfono" styleClass="optional-label"/><p:inputText id="telefono" value="#{clientesBean.cliente.telefono}" maxlength="20" styleClass="form-control"/>
+                    <p:outputLabel for="direccion" value="Dirección" styleClass="optional-label"/><p:inputText id="direccion" value="#{clientesBean.cliente.direccion}" maxlength="50" styleClass="form-control"/>
+                </div>
+                <div class="techstore-dialog-actions"><p:commandButton value="Guardar cliente" action="#{clientesBean.guardar}" process="@form" update="@form :clientesForm:tablaPanel :clientesForm:errorCargaPanel :clientesForm:mensajes :guardadoExitoso" oncomplete="if (args &amp;&amp; args.guardado) PF('clienteComercialDialog').hide();" styleClass="btn btn-primary" icon="pi pi-save" iconPos="left"/><p:commandButton value="Cancelar" type="button" onclick="PF('clienteComercialDialog').hide();return false;" styleClass="btn btn-outline-secondary" icon="pi pi-times" iconPos="left"/></div>
+            </h:form>
+        </p:dialog>
+        <p:dialog id="clienteDetalle" widgetVar="clienteDetalleDialog" header="Detalle del cliente" modal="true" closable="true" closeOnEscape="true" draggable="false" resizable="false" responsive="true" fitViewport="true" width="600" appendTo="@(body)" styleClass="techstore-form-dialog techstore-dialog-detail">
+            <h:form id="clienteDetalleForm"><h:panelGroup rendered="#{not empty clientesBean.detalle}" layout="block" styleClass="row g-3"><div class="col-md-6"><strong>Nombre o razón social</strong><br/><h:outputText value="#{clientesBean.detalle.razonSoc}"/></div><div class="col-md-6"><strong>Documento</strong><br/><h:outputText value="#{clientesBean.detalle.tipoDoc} #{clientesBean.detalle.numDoc}"/></div><div class="col-md-6"><strong>Teléfono</strong><br/><h:outputText value="#{empty clientesBean.detalle.telefono?'—':clientesBean.detalle.telefono}"/></div><div class="col-md-6"><strong>Dirección</strong><br/><h:outputText value="#{empty clientesBean.detalle.direccion?'—':clientesBean.detalle.direccion}"/></div><div class="col-md-6"><strong>Estado</strong><br/><h:outputText value="#{clientesBean.detalle.estado eq 'ACTIVO'?'Activo':'Inactivo'}"/></div></h:panelGroup><div class="techstore-dialog-actions"><p:commandButton value="Cerrar" type="button" onclick="PF('clienteDetalleDialog').hide();" styleClass="btn btn-outline-secondary" icon="pi pi-times"/></div></h:form>
+        </p:dialog>
+        <p:dialog id="clienteEstado" widgetVar="clienteEstadoDialog" header="#{clientesBean.activacionPendiente?'Activar cliente':'Desactivar cliente'}" modal="true" closable="true" closeOnEscape="true" draggable="false" resizable="false" responsive="true" fitViewport="true" width="480" appendTo="@(body)" styleClass="techstore-confirm-dialog">
+            <h:form id="clienteEstadoForm"><p>#{clientesBean.activacionPendiente?'¿Activar a':'¿Desactivar a'} <strong><h:outputText value="#{clientesBean.pendienteEstado.razonSoc}"/></strong>? <h:outputText value="#{clientesBean.activacionPendiente?'Podrá seleccionarse en nuevas ventas.':'Sus ventas históricas se conservarán; no podrá elegirse en nuevas ventas.'}"/></p><div class="techstore-dialog-actions"><p:commandButton value="#{clientesBean.activacionPendiente?'Activar':'Desactivar'}" action="#{clientesBean.confirmarCambioEstado}" process="@form" update="@form :clientesForm:tablaPanel :clientesForm:indicadores :clientesForm:mensajes :guardadoExitoso" oncomplete="if (args &amp;&amp; args.estadoActualizado) PF('clienteEstadoDialog').hide();" styleClass="#{clientesBean.activacionPendiente?'btn btn-success':'btn btn-danger'}" icon="#{clientesBean.activacionPendiente?'pi pi-check-circle':'pi pi-ban'}"/><p:commandButton value="Cancelar" type="button" onclick="PF('clienteEstadoDialog').hide();" styleClass="btn btn-outline-primary" icon="pi pi-times"/></div></h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

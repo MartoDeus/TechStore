@@ -1,0 +1,1863 @@
+@import url("paleta.css");
+
+body {
+    padding: 30px;
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+}
+
+/* Componentes visuales compartidos para las vistas de gestión TechStore. */
+.techstore-jsf-body .ui-button.btn {
+    gap: .5rem;
+}
+.techstore-jsf-body .ui-button.btn .ui-button-icon-left,
+.techstore-jsf-body .ui-button.btn .ui-button-icon-right {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    flex: 0 0 auto;
+    margin: 0;
+    line-height: 1;
+}
+.techstore-jsf-body .ui-button.btn .ui-button-text {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+.techstore-jsf-body .form-control:not(textarea),
+.techstore-jsf-body .ui-inputfield:not(textarea),
+.techstore-jsf-body .ui-selectonemenu {
+    box-sizing: border-box;
+    min-height: 42px;
+}
+.techstore-jsf-body .ui-selectonemenu .ui-selectonemenu-label {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding-top: .45rem;
+    padding-bottom: .45rem;
+}
+.techstore-jsf-body .ui-inputnumber {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.techstore-jsf-body .ui-inputnumber .ui-inputnumber-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+}
+.techstore-jsf-body textarea.form-control,
+.techstore-jsf-body textarea.ui-inputfield {
+    min-height: 5rem;
+    resize: vertical;
+}
+.dashboard-summary {
+    align-items: stretch;
+}
+.dashboard-summary > .card {
+    display: flex;
+    height: 100%;
+    min-height: 8.25rem;
+}
+.dashboard-summary > .card > .card-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: .65rem;
+    padding: 1.2rem;
+}
+.dashboard-summary > .card > .card-body > div:first-child {
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.dashboard-summary .summary-value {
+    min-height: 2.2rem;
+    margin: 0;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+.techstore-form-dialog .ui-dialog-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .9rem 1.25rem;
+}
+.techstore-form-dialog .ui-dialog-titlebar .ui-dialog-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    line-height: 1.3;
+}
+.techstore-form-dialog .ui-dialog-titlebar .ui-dialog-titlebar-close {
+    position: static !important;
+    display: inline-grid;
+    flex: 0 0 2.25rem;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0 0 0 auto;
+    padding: 0;
+    transform: none;
+}
+.techstore-form-dialog .ui-dialog-content {
+    line-height: 1.45;
+}
+.techstore-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    min-width: 0;
+}
+.techstore-detail-item {
+    min-width: 0;
+    padding: .8rem;
+    border: 1px solid #e5eaf0;
+    border-radius: .5rem;
+    background: #f6f8fa;
+    overflow-wrap: anywhere;
+}
+.techstore-detail-item > strong {
+    display: block;
+    margin-bottom: .25rem;
+    color: #59636e;
+    font-size: .86rem;
+}
+.gestion-productos-filtros .form-label,
+.proveedores-filtros .form-label,
+.historial-compras-filtros label {
+    margin-bottom: .35rem;
+    font-weight: 600;
+}
+.gestion-productos-tabla {
+    --ancho-boton-accion: 6.25rem;
+    --espacio-acciones: .4rem;
+}
+.gestion-productos-tabla .tabla-productos .btn-accion,
+.tabla-compra-detalles .btn-accion {
+    height: 2.35rem;
+    font-size: .78rem;
+}
+.compra-datos-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem 1.1rem;
+    align-items: end;
+}
+.compra-campo {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: .35rem;
+}
+.compra-campo > label,
+.compra-campo > .ui-outputlabel {
+    margin: 0;
+    font-weight: 600;
+}
+.compra-proveedor { grid-column: span 5; }
+.compra-ruc { grid-column: span 2; }
+.compra-fecha { grid-column: span 5; }
+.compra-tipo { grid-column: span 4; }
+.compra-numero-comprobante { grid-column: span 4; }
+.compra-observaciones { grid-column: span 4; }
+.compra-producto-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: .85rem;
+    align-items: end;
+}
+.compra-observaciones { grid-column: 1 / -1; }
+.compra-producto-nombre { grid-column: span 6; }
+.compra-producto-categoria,
+.compra-producto-marca { grid-column: span 3; }
+.compra-producto-valores-grid {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .85rem;
+    align-items: end;
+}
+.compra-producto-valores-grid > * { grid-column: span 1; }
+.compra-producto-grid .ui-autocomplete,
+.compra-producto-grid .ui-inputnumber,
+.compra-producto-grid .ui-selectonemenu {
+    width: 100%;
+    min-width: 0;
+}
+.compra-producto-subtotal > span:last-child {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    color: var(--azul-principal);
+    font-weight: 700;
+    white-space: nowrap;
+}
+.compra-producto-action {
+    display: flex;
+    min-width: 0;
+    align-items: end;
+}
+.compra-producto-action .btn {
+    width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+    padding-inline: .7rem;
+}
+.compra-totales {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .6rem 1.5rem;
+    margin-top: 1rem;
+    padding: .85rem 1rem;
+    border-radius: .5rem;
+    background: #f3f6f9;
+}
+.compra-form-actions {
+    justify-content: flex-end;
+    padding-top: .15rem;
+}
+.compra-form-actions .btn { min-width: 9rem; }
+.devoluciones-search-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: .85rem;
+}
+.devoluciones-search-field {
+    display: grid;
+    gap: .35rem;
+    min-width: 0;
+}
+.devoluciones-search-field label {
+    margin: 0;
+    font-weight: 600;
+}
+.devoluciones-search-grid > .btn {
+    min-width: 7.5rem;
+}
+.proveedores-filtros {
+    grid-template-columns: minmax(0, 7fr) minmax(12rem, 3fr);
+    align-items: end;
+    margin-bottom: 1rem;
+}
+.proveedores-form-actions .btn {
+    min-width: 9rem;
+}
+.proveedores-icon-actions {
+    --ancho-boton-accion: 2.5rem;
+    --espacio-acciones: .4rem;
+    flex-wrap: nowrap !important;
+}
+.proveedores-icon-actions .btn {
+    display: inline-grid;
+    flex: 0 0 2.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    padding: 0;
+}
+.proveedores-icon-actions .ui-button .ui-button-text {
+    display: none;
+}
+.historial-compras-heading {
+    margin-bottom: 1rem;
+}
+.historial-compras-filtros {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: .85rem;
+    align-items: end;
+}
+.historial-compras-desde,
+.historial-compras-hasta { grid-column: span 3; }
+.historial-compras-proveedor,
+.historial-compras-estado { grid-column: span 3; }
+.historial-compras-busqueda { grid-column: span 10; }
+.historial-compras-boton { grid-column: span 2; }
+.historial-compras-filtros > div:not(.historial-compras-boton) {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: .35rem;
+}
+.historial-compras-boton .btn {
+    min-width: 7.5rem;
+}
+.historial-compras-filtros .ui-calendar {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+}
+.historial-compras-filtros .ui-calendar .ui-inputfield {
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.historial-compras-filtros .ui-calendar .ui-datepicker-trigger {
+    display: inline-flex;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    margin: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+.historial-compras-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 1500px) {
+    .historial-compras-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1100px) {
+    .compra-producto-grid,
+    .historial-compras-filtros { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .compra-producto-valores-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .compra-producto-nombre { grid-column: span 6; }
+    .compra-producto-categoria,
+    .compra-producto-marca { grid-column: span 3; }
+    .historial-compras-desde,
+    .historial-compras-hasta,
+    .historial-compras-proveedor,
+    .historial-compras-estado { grid-column: span 3; }
+    .historial-compras-busqueda { grid-column: span 4; }
+    .historial-compras-boton { grid-column: span 2; }
+}
+@media (max-width: 800px) {
+    .compra-datos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .compra-campo { grid-column: span 1; }
+    .compra-proveedor,
+    .compra-observaciones { grid-column: span 2; }
+    .historial-compras-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .historial-compras-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .historial-compras-desde,
+    .historial-compras-hasta,
+    .historial-compras-proveedor,
+    .historial-compras-estado,
+    .historial-compras-busqueda,
+    .historial-compras-boton { grid-column: span 1; }
+    .historial-compras-boton .btn { width: 100%; }
+}
+@media (max-width: 640px) {
+    .techstore-detail-grid { grid-template-columns: minmax(0, 1fr); }
+    .compra-datos-grid,
+    .compra-producto-grid,
+    .historial-compras-filtros,
+    .proveedores-filtros { grid-template-columns: minmax(0, 1fr); }
+    .compra-producto-valores-grid { grid-template-columns: minmax(0, 1fr); }
+    .compra-campo,
+    .compra-proveedor,
+    .compra-observaciones,
+    .compra-producto-nombre,
+    .compra-producto-categoria,
+    .compra-producto-marca,
+    .compra-producto-valores-grid > *,
+    .historial-compras-busqueda,
+    .historial-compras-boton { grid-column: 1; }
+    .devoluciones-search-grid { grid-template-columns: minmax(0, 1fr); }
+    .devoluciones-search-grid > .btn { width: 100%; }
+    .historial-compras-kpis { grid-template-columns: minmax(0, 1fr); }
+    .proveedores-form-actions .btn { flex: 1 1 auto; }
+}
+
+/* Sistema común de botones y diálogos PrimeFaces de TechStore. */
+.techstore-jsf-body .ui-button.btn {
+    display: inline-flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 42px;
+    padding: .55rem 1rem;
+    border-radius: .5rem;
+    font-size: .95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+}
+.techstore-jsf-body .ui-button.btn .ui-button-icon-left,
+.techstore-jsf-body .ui-button.btn .ui-button-icon-right {
+    position: static !important;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inset: auto !important;
+    margin: 0 !important;
+    order: 0;
+    line-height: 1;
+}
+.techstore-jsf-body .ui-button.btn .ui-button-text {
+    display: inline-block;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    order: 1;
+    line-height: inherit;
+}
+.techstore-jsf-body .btn-primary,
+.techstore-jsf-body .ui-button.btn-primary {
+    color: #fff;
+    background-color: var(--azul-principal);
+    border-color: var(--azul-principal);
+}
+.techstore-jsf-body .btn-primary:hover,
+.techstore-jsf-body .btn-primary:focus,
+.techstore-jsf-body .ui-button.btn-primary:hover,
+.techstore-jsf-body .ui-button.btn-primary:focus {
+    color: #fff;
+    background-color: var(--azul-activo);
+    border-color: var(--azul-activo);
+}
+.techstore-jsf-body .btn-outline-primary,
+.techstore-jsf-body .btn-outline-secondary,
+.techstore-jsf-body .ui-button.btn-outline-primary,
+.techstore-jsf-body .ui-button.btn-outline-secondary {
+    color: var(--azul-principal);
+    background: #fff;
+    border-color: var(--azul-principal);
+}
+.techstore-jsf-body .btn-outline-primary:hover,
+.techstore-jsf-body .btn-outline-secondary:hover,
+.techstore-jsf-body .ui-button.btn-outline-primary:hover,
+.techstore-jsf-body .ui-button.btn-outline-secondary:hover {
+    color: #fff;
+    background: var(--azul-principal);
+    border-color: var(--azul-principal);
+}
+.techstore-jsf-body .btn-accion,
+.techstore-jsf-body .ui-button.btn-accion {
+    min-height: 2.35rem;
+    padding: .4rem .7rem;
+    font-size: .84rem;
+}
+.techstore-jsf-body .ui-dialog {
+    border: 1px solid #d9e1e8;
+    border-radius: .75rem;
+    box-shadow: 0 1rem 2.5rem rgba(23, 50, 77, .2);
+    overflow: hidden;
+}
+.techstore-jsf-body .ui-dialog .ui-dialog-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: .85rem 1.1rem;
+    border: 0;
+    border-bottom: 1px solid #e5eaf0;
+    background: #fff;
+}
+.techstore-jsf-body .ui-dialog .ui-dialog-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--azul-marino);
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.techstore-jsf-body .ui-dialog .ui-dialog-titlebar-close,
+.techstore-jsf-body .ui-dialog .ui-dialog-titlebar-close:hover,
+.techstore-jsf-body .ui-dialog .ui-dialog-titlebar-close:focus,
+.techstore-jsf-body .ui-dialog .ui-dialog-titlebar-close:active {
+    position: static !important;
+    display: inline-grid;
+    flex: 0 0 2.25rem;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0 0 0 auto !important;
+    padding: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: .45rem;
+    outline: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-decoration: none !important;
+    transform: none !important;
+}
+.techstore-jsf-body .ui-dialog .ui-dialog-titlebar-close::before,
+.techstore-jsf-body .ui-dialog .ui-dialog-titlebar-close::after,
+.techstore-jsf-body .ui-dialog .ui-dialog-titlebar-close .ui-icon {
+    text-decoration: none !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+}
+.techstore-jsf-body .ui-dialog .ui-dialog-content {
+    padding: 1.25rem !important;
+    line-height: 1.45;
+}
+.techstore-jsf-body .techstore-form-dialog .ui-dialog-content {
+    max-height: calc(100dvh - 7rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.techstore-jsf-body .ui-dialog .techstore-dialog-actions {
+    justify-content: flex-end;
+    padding-top: .5rem;
+    border-top: 1px solid #e5eaf0;
+}
+@media (max-width: 640px) {
+    .techstore-jsf-body .ui-dialog .ui-dialog-content { padding: .85rem !important; }
+    .techstore-jsf-body .ui-dialog .techstore-dialog-actions .btn { flex: 1 1 100%; }
+}
+h1 {
+    color: var(--azul-principal);
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+/* Botón Nuevo */
+.btn-nuevo {
+    background: var(--azul-principal);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 15px;
+    margin-bottom: 25px;
+    display: inline-block;
+    text-decoration: none;
+}
+.btn-nuevo:hover {
+    background: var(--azul-activo);
+}
+/* Tabla */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+th {
+    background: var(--azul-principal);
+    color: white;
+    padding: 12px;
+    text-align: left;
+}
+td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+/* Botones de acción */
+.btn-editar {
+    background: #28a745;
+    color: white;
+    padding: 8px 0;
+    width: 90px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    margin-right: 6px;
+    text-align: center;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+.btn-eliminar {
+    background: #dc3545;
+    color: white;
+    padding: 8px 0;
+    width: 90px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+.btn-eliminar:hover,
+.btn-eliminar:focus {
+    background: #bb2d3b;
+    color: #fff;
+}
+.btn-eliminar:focus-visible {
+    outline: 3px solid #842029;
+    outline-offset: 2px;
+}
+/* Mensajes */
+.mensaje {
+    padding: 12px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+.mensaje-exito {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    padding: 12px 15px;
+    border-radius: 4px;
+    margin: 10px 0;
+    border-left: 4px solid #4caf50;
+}
+.mensaje-error {
+    background-color: var(--azul-claro);
+    color: var(--azul-principal);
+    padding: 12px 15px;
+    border-radius: 4px;
+    margin: 10px 0;
+    border-left: 4px solid var(--azul-acento);
+}
+/* Modal */
+.modal-fondo {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+}
+.modal-contenido {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    width: 450px;
+}
+.form-group {
+    margin-bottom: 15px;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+.form-group input, 
+.form-group select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+/* Botones del formulario */
+.btn-guardar {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 8px;
+    font-weight: 600;
+}
+.btn-cancelar {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.btn-limpiar {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+}
+/* Cabecera: Título a la izquierda y botón a la derecha */
+.cabecera-pagina {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+.cabecera-pagina h1 {
+    margin: 0;
+}
+/* ===== ESTILOS DE USUARIOS ===== */
+.contenedor {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.tarjeta-form {
+    background: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px var(--sombra-azul);
+    margin-bottom: 35px;
+}
+.tarjeta-form h3 {
+    margin: 0 0 20px 0;
+    color: var(--azul-principal);
+}
+.fila-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.fila-form .grupo-input {
+    flex: 1;
+    min-width: 160px;
+}
+.grupo-input {
+    margin-bottom: 20px;
+}
+.tarjeta-form label,
+.grupo-input label {
+    display: block;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 8px;
+}
+.tarjeta-form input,
+.grupo-input input,
+.grupo-input select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e0d5c5;
+    border-radius: 10px;
+    font-size: 15px;
+}
+.tarjeta-form input:focus,
+.grupo-input input:focus,
+.grupo-input select:focus {
+    outline: none;
+    border-color: var(--azul-principal);
+}
+.contenedor-tabla {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    overflow: hidden;
+}
+.vacio {
+    text-align: center;
+    padding: 40px;
+    color: #888;
+}
+/* ===== ESTILOS EXCLUSIVOS DE LA PÁGINA DE INICIO ===== */
+body.pagina-inicio {
+    height: 100vh;
+    overflow: hidden;
+    padding: 0 !important;
+}
+body.pagina-inicio .cabecera {
+    background: var(--azul-principal);
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+body.pagina-inicio .cabecera h1 {
+    color: white;
+    font-size: 22px;
+    margin: 0;
+}
+body.pagina-inicio .cerrar {
+    color: white;
+    text-decoration: none;
+    background: var(--azul-activo);
+    padding: 8px 15px;
+    border-radius: 6px;
+}
+body.pagina-inicio .contenedor {
+    display: flex;
+    height: calc(100vh - 60px);
+    max-width: 100% !important;
+    margin: 0 !important;
+}
+body.pagina-inicio .menu {
+    width: 220px;
+    background: #2b2b2b;
+    padding-top: 0;
+    overflow-y: auto;
+}
+body.pagina-inicio .menu a {
+    display: block;
+    color: white;
+    padding: 12px 25px;
+    text-decoration: none;
+    transition: background 0.3s;
+    border-bottom: 1px solid #3a3a3a;
+}
+body.pagina-inicio .menu a:hover,
+body.pagina-inicio .menu a.activo {
+    background: var(--azul-principal);
+}
+body.pagina-inicio .menu > a,
+body.pagina-inicio .titulo-menu {
+    font-size: 17px;
+    font-weight: 600;
+}
+body.pagina-inicio .titulo-menu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    font-family: inherit;
+    text-align: left;
+    color: white;
+    padding: 12px 25px;
+    border-bottom: 1px solid #3a3a3a;
+    cursor: pointer;
+    background: #333;
+}
+body.pagina-inicio .titulo-menu:hover {
+    background: #444;
+}
+body.pagina-inicio .submenu {
+    background: #383838;
+}
+body.pagina-inicio .submenu a {
+    padding-left: 40px;
+    font-size: 14px;
+}
+body.pagina-inicio .principal {
+    flex: 1;
+    overflow-y: auto;
+    background-color: #f5f5f5;
+}
+body.pagina-inicio .principal iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+/* ===== ESTILO DE GESTIÓN DE TURNOS ===== */
+.titulo-pagina {
+    color: var(--azul-principal);
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+.enlace-volver {
+    display: inline-block;
+    color: var(--azul-principal);
+    text-decoration: none;
+    margin-bottom: 25px;
+    font-weight: 600;
+}
+.enlace-volver:hover {
+    text-decoration: underline;
+}
+.tarjeta-form-turno {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px var(--sombra-azul);
+    margin-bottom: 35px;
+}
+.tarjeta-form-turno h3 {
+    color: var(--azul-principal);
+    margin-bottom: 20px;
+    font-size: 20px;
+}
+.fila-form-turno {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 15px !important;
+    width: 100% !important;
+    align-items: stretch !important;
+}
+.grupo-campo {
+    flex: 1 !important;
+    min-width: 0 !important;
+}
+.grupo-campo label {
+    display: block !important;
+    font-weight: 600 !important;
+    color: #444444 !important;
+    margin-bottom: 8px !important;
+}
+/* ✅ ESTO ES LO QUE FALTABA — MANDAMOS SOBRE CUALQUIER OTRO ESTILO */
+.grupo-campo input,
+.grupo-campo select {
+    all: unset !important;
+    width: 100% !important;
+    height: 48px !important;
+    padding: 0 16px !important;
+    border: 2px solid #e0d5c5 !important;
+    border-radius: 10px !important;
+    font-size: 15px !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    display: block !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+}
+/* Flechita personalizada */
+.grupo-campo select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23555'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 16px center !important;
+    background-size: 16px !important;
+    padding-right: 44px !important;
+}
+.grupo-campo input:focus,
+.grupo-campo select:focus {
+    outline: none !important;
+    border-color: var(--azul-principal) !important;
+}
+.btn-guardar-turno {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+}
+.btn-guardar-turno:hover {
+    background: #0056b3;
+}
+.subtitulo-lista {
+    color: var(--azul-principal);
+    font-size: 20px;
+    margin: 30px 0 15px 0;
+}
+.btn-eliminar-turno {
+    background: #dc3545;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+.btn-eliminar-turno:hover,
+.btn-eliminar-turno:focus {
+    background: #bb2d3b;
+    color: #fff;
+}
+.btn-eliminar-turno:focus-visible {
+    outline: 3px solid #842029;
+    outline-offset: 2px;
+}
+
+/* Vistas MVC de TechStore */
+.form-box { background:#fff; padding:22px; border-radius:10px; margin:18px 0; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+.form-box label { display:block; margin:10px 0 5px; font-weight:600; }
+.form-box input, .form-box select, .form-box textarea { width:100%; box-sizing:border-box; padding:9px; border:1px solid #ccd2d8; border-radius:5px; }
+.form-box button, table button { margin-top:12px; padding:9px 14px; border:0; border-radius:5px; background:#176b87; color:#fff; cursor:pointer; }
+.contenedor table { width:100%; border-collapse:collapse; margin-top:18px; background:#fff; }
+.contenedor th, .contenedor td { padding:10px; border-bottom:1px solid #e3e7eb; text-align:left; }
+.contenedor th { background:var(--azul-marino); color:#fff; }
+.contenedor td form { margin:0 0 0 6px; }
+
+/* Formularios MVC: un campo por fila, con hoja cacheada invalidada desde las vistas. */
+.form-box .techstore-form,
+.techstore-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+}
+.techstore-form label {
+    display: block;
+    width: 100%;
+    margin: 0 0 -6px;
+}
+.techstore-form input:not([type="hidden"]),
+.techstore-form select,
+.techstore-form textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.techstore-form button {
+    align-self: flex-start;
+    max-width: 100%;
+    white-space: normal;
+}
+.techstore-form textarea {
+    resize: vertical;
+}
+.techstore-form .ui-selectonemenu,
+.techstore-form .ui-inputfield {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.techstore-form .ui-selectonemenu-label {
+    width: 100%;
+    box-sizing: border-box;
+}
+.techstore-jsf h1,
+.techstore-jsf h2,
+.techstore-jsf h3,
+.techstore-jsf h4,
+.techstore-jsf h5,
+.techstore-jsf h6 {
+    color: var(--azul-principal);
+}
+.techstore-jsf-body {
+    padding: 0;
+}
+.techstore-jsf-body .btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: .55rem 1rem;
+    border-radius: .5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    vertical-align: middle;
+    box-shadow: none;
+    transition: color .15s ease-in-out, background-color .15s ease-in-out,
+        border-color .15s ease-in-out;
+}
+.techstore-jsf-body .ui-button.btn .ui-button-text {
+    margin: 0;
+    padding: 0;
+    line-height: inherit;
+}
+.techstore-jsf-body .btn:focus-visible {
+    outline: 3px solid rgba(32, 90, 144, .35);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+.techstore-jsf-body .btn:disabled,
+.techstore-jsf-body .btn.disabled,
+.techstore-jsf-body .btn.ui-state-disabled,
+.techstore-jsf-body .btn[aria-disabled="true"] {
+    opacity: .55;
+    cursor: not-allowed;
+    filter: saturate(.72);
+    box-shadow: none;
+}
+.techstore-jsf .module-title {
+    font-size: 1.6rem;
+    line-height: 1.2;
+}
+.techstore-jsf-body .required-label::after {
+    content: none;
+}
+.techstore-jsf-body .required-label .ui-outputlabel-rfi {
+    color: #c1121f;
+    font-weight: 700;
+}
+.techstore-jsf-body .optional-label {
+    color: inherit !important;
+    font-weight: 400;
+}
+.techstore-jsf-body .optional-label::after {
+    content: " (opcional)";
+    color: #6c757d;
+}
+/* Mantiene en rojo todas las acciones destructivas Bootstrap y PrimeFaces. */
+body .btn.btn-danger,
+body .ui-button.btn-danger,
+body .ui-button.ui-button-danger {
+    color: #fff !important;
+    background-color: #dc3545 !important;
+    border-color: #dc3545 !important;
+}
+body .btn.btn-danger:hover,
+body .btn.btn-danger:focus,
+body .ui-button.btn-danger:hover,
+body .ui-button.btn-danger:focus,
+body .ui-button.ui-button-danger:hover,
+body .ui-button.ui-button-danger:focus {
+    color: #fff !important;
+    background-color: #bb2d3b !important;
+    border-color: #b02a37 !important;
+}
+body .btn.btn-danger:focus-visible,
+body .ui-button.btn-danger:focus-visible,
+body .ui-button.ui-button-danger:focus-visible {
+    outline: 3px solid #842029 !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 .2rem rgba(220, 53, 69, .35) !important;
+}
+body .btn.btn-danger:active,
+body .ui-button.btn-danger:active,
+body .ui-button.ui-button-danger:active {
+    color: #fff !important;
+    background-color: #b02a37 !important;
+    border-color: #a52834 !important;
+}
+@media (max-width: 600px) {
+    body:not(.pagina-inicio):not(.techstore-jsf-body) {
+        padding: 16px;
+    }
+    .form-box {
+        padding: 16px;
+    }
+    .techstore-form button {
+        align-self: stretch;
+    }
+}
+/* Indicadores de navegación desplegable */
+body.pagina-inicio .submenu[hidden] { display: none; }
+body.pagina-inicio .flecha-menu {
+    font-size: 26px;
+    line-height: 18px;
+    transition: transform 0.2s;
+}
+body.pagina-inicio .titulo-menu[aria-expanded="true"] .flecha-menu {
+    transform: rotate(90deg);
+}
+body.pagina-inicio .titulo-menu:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -4px;
+}
+
+/* Navegación Facelets: conserva la cabecera azul y el menú lateral oscuro de TechStore. */
+.techstore-jsf-body {
+    min-height: 100vh;
+    padding: 0 !important;
+    overflow: hidden;
+}
+.techstore-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    height: 100vh;
+    background: #f5f5f5;
+}
+.techstore-header {
+    flex: 0 0 auto;
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 12px 30px;
+    background: var(--azul-principal);
+    color: #fff;
+}
+.techstore-brand {
+    color: #fff;
+    font-size: 1.6rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+.techstore-brand:hover,
+.techstore-brand:focus {
+    color: #fff;
+}
+.techstore-userbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+.techstore-logout {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: .55rem 1rem;
+    border-radius: .5rem;
+    background: var(--azul-activo);
+    color: #fff;
+    text-decoration: none;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: none;
+    transition: color .15s ease-in-out, background-color .15s ease-in-out,
+        border-color .15s ease-in-out;
+}
+.techstore-logout:hover,
+.techstore-logout:focus {
+    color: #fff;
+    filter: brightness(1.08);
+}
+.techstore-logout:focus-visible {
+    outline: 3px solid rgba(32, 90, 144, .35);
+    outline-offset: 2px;
+}
+.techstore-workspace {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+.techstore-sidebar {
+    flex: 0 0 250px;
+    width: 250px;
+    min-width: 0;
+    overflow: auto;
+    background: #2b2b2b;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.techstore-dashboard-link {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: 14px 22px;
+    border-bottom: 1px solid #3a3a3a;
+    background: #333;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+.techstore-dashboard-link:hover,
+.techstore-dashboard-link:focus {
+    background: #e9ecef;
+    color: #495057;
+}
+.techstore-dashboard-link[aria-current="page"] {
+    background: var(--azul-principal);
+    box-shadow: inset 4px 0 var(--azul-principal);
+    color: #fff;
+}
+.techstore-side-menu.ui-panelmenu {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.techstore-side-menu .ui-panelmenu-panel,
+.techstore-side-menu .ui-panelmenu-header,
+.techstore-side-menu .ui-panelmenu-content {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+.techstore-side-menu .ui-panelmenu-header {
+    margin: 0;
+    border-bottom: 1px solid #3a3a3a;
+    background: #333;
+}
+.techstore-side-menu .ui-panelmenu-header > a,
+.techstore-side-menu .ui-panelmenu-header > .ui-panelmenu-header-link {
+    padding: 14px 22px;
+    background: transparent;
+    color: #fff;
+    font-weight: 600;
+}
+body .techstore-side-menu .ui-panelmenu-header > a:hover,
+body .techstore-side-menu .ui-panelmenu-header > .ui-panelmenu-header-link:hover,
+body .techstore-side-menu .ui-panelmenu-header.ui-state-hover > a,
+body .techstore-side-menu .ui-panelmenu-header.ui-state-hover > .ui-panelmenu-header-link {
+    background: #e9ecef !important;
+    color: #495057 !important;
+}
+.techstore-side-menu .ui-panelmenu-content {
+    padding: 0;
+    background: #383838;
+}
+.techstore-side-menu .ui-menuitem-content {
+    border: 0;
+}
+.techstore-side-menu .ui-menuitem-link {
+    display: block;
+    padding: 11px 14px 11px 40px;
+    border-bottom: 1px solid #414141;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    white-space: normal;
+}
+body .techstore-side-menu .ui-menuitem-link:hover,
+body .techstore-side-menu .ui-menuitem-link:focus {
+    background: #e9ecef !important;
+    color: #495057 !important;
+}
+/* La selección indica la página actual, incluso después de mover el foco. */
+#techstoreMenuLateral a[aria-current="page"] {
+    background: var(--azul-principal);
+    color: white;
+    font-weight: 600;
+}
+#techstoreMenuLateral a[aria-current="page"] .ui-menuitem-text {
+    color: inherit;
+}
+#techstoreMenuLateral .ui-panelmenu-panel:has(a[aria-current="page"]) > .ui-panelmenu-header {
+    box-shadow: inset 4px 0 var(--azul-principal);
+}
+.techstore-side-menu .ui-menuitem-link.ui-state-disabled {
+    opacity: 1;
+    color: #c3c3c3;
+}
+.techstore-side-menu .ui-menuitem-link.ui-state-disabled:hover {
+    background: transparent;
+}
+.techstore-sidebar-footer {
+    display: grid;
+    gap: 5px;
+    padding: 18px 22px;
+    border-top: 1px solid #414141;
+    color: #c3c3c3;
+    font-size: .82rem;
+}
+.techstore-sidebar-footer a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.techstore-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: 26px 24px;
+    background: #f5f5f5;
+}
+.techstore-module-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.techstore-module-heading .module-title {
+    margin: 0;
+}
+.proveedor-registro-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+}
+.proveedor-campo {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: .35rem;
+}
+.proveedor-campo-completo {
+    grid-column: 1 / -1;
+}
+.proveedores-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .75rem;
+    margin-top: 1.25rem;
+}
+.proveedores-icon-actions .btn {
+    min-width: 2.5rem;
+}
+.proveedores-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: 1.5rem;
+    border: 1px solid #d9e2eb;
+    border-radius: .65rem;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+}
+.proveedores-empty-state h2,
+.proveedores-empty-state p {
+    margin: 0;
+}
+.proveedor-detalle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+}
+.proveedor-detalle-grid > div {
+    min-width: 0;
+    padding: .75rem;
+    border-radius: .5rem;
+    background: #f3f6f9;
+    overflow-wrap: anywhere;
+}
+.proveedor-detalle-grid strong {
+    color: #59636e;
+    font-size: .88rem;
+}
+.proveedor-detalle-completo {
+    grid-column: 1 / -1;
+}
+.techstore-form-dialog.ui-dialog {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: min(720px, calc(100vw - 2rem)) !important;
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100vh - 2rem) !important;
+    max-height: calc(100dvh - 2rem) !important;
+    overflow: hidden;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: translate(-50%, -50%) !important;
+}
+.techstore-form-dialog .ui-dialog-content {
+    box-sizing: border-box;
+    padding: 1.5rem !important;
+    max-height: calc(100vh - 7rem);
+    max-height: calc(100dvh - 7rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.techstore-form-dialog .ui-dialog-content > form,
+.techstore-form-dialog .techstore-form {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.techstore-form-dialog .techstore-form {
+    gap: .6rem;
+}
+.techstore-form-dialog .techstore-form label {
+    margin: 0;
+}
+.techstore-success-growl.ui-growl {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: min(240px, calc(100vw - 2rem)) !important;
+    max-width: calc(100vw - 2rem);
+    z-index: 3000 !important;
+    transform: translate(-50%, -50%) !important;
+}
+body .techstore-success-growl .ui-growl-item-container.ui-growl-info {
+    background: #d1e7dd !important;
+    border: 1px solid #a3cfbb !important;
+    border-left: 5px solid #198754 !important;
+    border-radius: 6px;
+    color: #0f5132 !important;
+    opacity: 1 !important;
+}
+.techstore-success-growl .ui-growl-item {
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    min-height: 0 !important;
+    padding: .8rem 2rem .8rem .8rem !important;
+}
+.techstore-success-growl .ui-growl-image {
+    flex: 0 0 auto;
+    width: 1.35rem !important;
+    height: 1.35rem !important;
+    margin: 0 !important;
+    float: none !important;
+    color: #198754 !important;
+    font-size: 1.35rem !important;
+    line-height: 1.35rem;
+}
+.techstore-success-growl .ui-growl-message {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    color: #0f5132 !important;
+    font-size: .92rem;
+    line-height: 1.35;
+}
+.techstore-success-growl .ui-growl-title {
+    display: block;
+    margin: 0;
+    padding: 0 !important;
+    color: #0f5132 !important;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: 600;
+}
+.techstore-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1rem;
+}
+.techstore-dialog-actions .btn {
+    min-width: 7.5rem;
+}
+.dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
+}
+.dashboard-summary > [class*="col-"] {
+    min-width: 0;
+    width: auto;
+}
+.dashboard-summary .card {
+    width: 100%;
+    min-width: 0;
+}
+.dashboard-summary .summary-value {
+    color: var(--azul-principal);
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+.techstore-login-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background-color: var(--azul-claro);
+    background-image: url("../img/fondo-red-azul.png");
+    background-position: left center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+.techstore-login-card {
+    width: min(100%, 430px);
+    padding: 30px;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+}
+.techstore-login-form {
+    display: grid;
+    gap: .55rem;
+}
+.techstore-login-form .ui-inputfield {
+    width: 100%;
+}
+.cantidad-venta {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    text-align: right;
+}
+.venta-campo-mensaje {
+    display: block;
+    margin-top: .2rem;
+    font-size: .84rem;
+}
+.venta-comprador-pago .card-body {
+    padding: 1.25rem;
+}
+.venta-comprador-pago h2 {
+    margin-bottom: .75rem;
+}
+.venta-comprador-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+.venta-comprador-form,
+.venta-resumen-col {
+    min-width: 0;
+}
+@media (max-width: 1199.98px) {
+    .venta-comprador-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+.venta-pago-auxiliar .form-text {
+    margin-bottom: 0;
+}
+.venta-resumen-panel {
+    height: 100%;
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid #d9e2eb;
+    border-top: 1px solid #d9e2eb;
+    border-radius: .65rem;
+    background: #fff;
+}
+.venta-resumen-monto {
+    min-width: 0;
+}
+.venta-resumen-monto .ui-inputnumber,
+.venta-resumen-monto .ui-inputnumber-input {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.venta-resumen-monto .ui-inputnumber {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.venta-resumen-monto .ui-inputnumber-input {
+    height: 2.5rem;
+}
+.venta-resumen-cifras {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+}
+.venta-resumen-metrica {
+    display: grid;
+    align-content: center;
+    gap: .25rem;
+    min-width: 0;
+    min-height: 4.25rem;
+    padding: .7rem .75rem;
+    border-radius: .5rem;
+    background: #f3f6f9;
+}
+.venta-resumen-metrica > span {
+    color: #59636e;
+    font-size: .82rem;
+}
+.venta-resumen-metrica > strong {
+    color: #212529;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.venta-resumen-total > strong {
+    color: var(--azul-principal);
+}
+.venta-aviso-pago {
+    color: #842029;
+    font-size: .87rem;
+}
+.venta-aviso-confirmacion {
+    padding: .6rem .7rem;
+    border: 1px solid #ffecb5;
+    border-radius: .5rem;
+    background: #fff3cd;
+    color: #664d03;
+    font-size: .87rem;
+    line-height: 1.35;
+}
+@media (max-width: 900px) {
+    .techstore-sidebar {
+        flex-basis: 220px;
+        width: 220px;
+    }
+    .dashboard-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 640px) {
+    .proveedor-registro-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .proveedor-campo-completo {
+        grid-column: auto;
+    }
+    .proveedores-form-actions {
+        justify-content: stretch;
+    }
+    .proveedores-form-actions .btn {
+        flex: 1 1 100%;
+    }
+    .techstore-jsf-body {
+        overflow: auto;
+    }
+    .techstore-shell {
+        height: auto;
+        min-height: 100vh;
+    }
+    .techstore-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 12px 16px;
+    }
+    .techstore-userbar {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+    .techstore-workspace {
+        flex-direction: column;
+        min-height: 0;
+    }
+    .techstore-sidebar {
+        flex: 0 0 auto;
+        width: 100%;
+        max-height: 44vh;
+    }
+    .techstore-content {
+        overflow: visible;
+        padding: 20px 14px;
+    }
+    .techstore-module-heading {
+        align-items: stretch;
+        flex-direction: column;
+        gap: .75rem;
+    }
+    .techstore-module-heading .btn {
+        align-self: flex-start;
+        max-width: 100%;
+    }
+    .techstore-form-dialog.ui-dialog {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        width: calc(100vw - 1rem) !important;
+        max-width: calc(100vw - 1rem);
+        max-height: calc(100vh - 1rem) !important;
+        max-height: calc(100dvh - 1rem) !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        transform: translate(-50%, -50%) !important;
+    }
+    .techstore-success-growl.ui-growl {
+        width: min(240px, calc(100vw - 1rem)) !important;
+        max-width: calc(100vw - 1rem);
+    }
+    .techstore-form-dialog .ui-dialog-content {
+        max-height: calc(100vh - 6rem);
+        max-height: calc(100dvh - 6rem);
+        padding: .75rem !important;
+    }
+    .techstore-dialog-actions .btn {
+        flex: 1 1 auto;
+    }
+    .proveedor-detalle-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .proveedor-detalle-completo {
+        grid-column: auto;
+    }
+    .dashboard-summary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Overrides finales para que las pantallas heredadas usen el mismo sistema. */
+.techstore-jsf-body .btn-primary,
+.techstore-jsf-body .ui-button.btn-primary { color: #fff; background: #205887; border-color: #205887; }
+.techstore-jsf-body .btn-primary:hover,
+.techstore-jsf-body .btn-primary:focus-visible,
+.techstore-jsf-body .ui-button.btn-primary:hover,
+.techstore-jsf-body .ui-button.btn-primary:focus-visible { color: #fff; background: #174675; border-color: #174675; }
+.techstore-jsf-body .btn-outline-primary,
+.techstore-jsf-body .ui-button.btn-outline-primary { color: #205887; background: #fff; border-color: #205887; }
+.techstore-jsf-body .btn-outline-primary:hover,
+.techstore-jsf-body .btn-outline-primary:focus-visible,
+.techstore-jsf-body .ui-button.btn-outline-primary:hover,
+.techstore-jsf-body .ui-button.btn-outline-primary:focus-visible { color: #fff; background: #205887; border-color: #205887; }
+.techstore-jsf-body .btn-success,
+.techstore-jsf-body .ui-button.btn-success,
+.techstore-jsf-body .btn-outline-success,
+.techstore-jsf-body .ui-button.btn-outline-success { color: #fff; background: #198754; border-color: #198754; }
+.techstore-jsf-body .btn-danger,
+.techstore-jsf-body .ui-button.btn-danger,
+.techstore-jsf-body .btn-outline-danger,
+.techstore-jsf-body .ui-button.btn-outline-danger { color: #fff; background: #dc3545; border-color: #dc3545; }
+.techstore-jsf-body .btn-warning,
+.techstore-jsf-body .ui-button.btn-warning { color: #212529; background: #ffc107; border-color: #ffc107; }
+.techstore-jsf-body .btn:disabled,
+.techstore-jsf-body .btn.disabled,
+.techstore-jsf-body .ui-button.ui-state-disabled { color: #6c757d; background: #e9ecef; border-color: #ced4da; opacity: .8; }
+.techstore-jsf-body .dashboard-summary > .card,
+.techstore-jsf-body .dashboard-summary .card { min-height: 5.5rem; }
+.techstore-jsf-body .dashboard-summary .card-body { padding: .75rem 1rem; gap: .35rem; }
+.techstore-jsf-body .dashboard-summary .summary-value { min-height: 0; font-size: 1.55rem; }
+.techstore-jsf-body .techstore-form-dialog.ui-dialog,
+.techstore-jsf-body .techstore-confirm-dialog.ui-dialog {
+    box-sizing: border-box; max-width: 95vw !important; max-height: 90vh !important; max-height: 90dvh !important;
+    border: 1px solid #d9e1e8; border-radius: .75rem; background: #fff;
+}
+.techstore-jsf-body .techstore-form-dialog.ui-dialog > .ui-dialog-box,
+.techstore-jsf-body .techstore-confirm-dialog.ui-dialog > .ui-dialog-box {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0;
+}
+.techstore-jsf-body .techstore-form-dialog.ui-dialog { width: min(720px, 95vw) !important; }
+.techstore-jsf-body .techstore-form-dialog.techstore-dialog-edit.ui-dialog { width: min(780px, 95vw) !important; }
+.techstore-jsf-body .techstore-form-dialog.techstore-dialog-detail.ui-dialog { width: min(640px, 95vw) !important; }
+.techstore-jsf-body .techstore-form-dialog.techstore-dialog-wide.ui-dialog { width: min(980px, 95vw) !important; }
+.techstore-jsf-body .techstore-form-dialog.techstore-dialog-purchase-detail.ui-dialog { width: min(1200px, 96vw) !important; }
+.techstore-jsf-body .techstore-confirm-dialog.ui-dialog { width: min(460px, 95vw) !important; }
+.techstore-jsf-body .techstore-form-dialog .ui-dialog-content,
+.techstore-jsf-body .techstore-confirm-dialog .ui-dialog-content {
+    box-sizing: border-box; max-width: 100%; max-height: calc(90dvh - 4rem);
+    overflow-x: auto; overflow-y: auto; padding: 1.25rem !important; background: #fff;
+    width: auto !important;
+}
+.techstore-jsf-body .techstore-form-dialog .ui-dialog-titlebar,
+.techstore-jsf-body .techstore-confirm-dialog .ui-dialog-titlebar { box-sizing: border-box; width: auto !important; }
+.techstore-jsf-body .techstore-form-dialog .ui-dialog-content > form,
+.techstore-jsf-body .techstore-form-dialog .ui-dialog-content > form > *,
+.techstore-jsf-body .techstore-form-dialog .ui-dialog-content .row,
+.techstore-jsf-body .techstore-form-dialog .ui-dialog-content .form-control,
+.techstore-jsf-body .techstore-form-dialog .ui-dialog-content .ui-selectonemenu,
+.techstore-jsf-body .techstore-form-dialog .ui-dialog-content .ui-inputnumber { box-sizing: border-box; min-width: 0; max-width: 100%; }
+.techstore-jsf-body .techstore-form-dialog .ui-dialog-content .row { margin-right: 0; margin-left: 0; }
+.techstore-jsf-body .techstore-dialog-actions { flex-direction: row-reverse; justify-content: flex-start; }
+.techstore-jsf-body .techstore-form-dialog .ui-dialog-content .techstore-dialog-actions,
+.techstore-jsf-body .techstore-confirm-dialog .ui-dialog-content .techstore-dialog-actions {
+    display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: .5rem;
+}
+.techstore-jsf-body .techstore-dialog-actions > .btn-outline-primary,
+.techstore-jsf-body .techstore-dialog-actions > .btn-outline-secondary { order: -1; }
+.techstore-jsf-body .techstore-dialog-actions > .btn-primary,
+.techstore-jsf-body .techstore-dialog-actions > .btn-danger,
+.techstore-jsf-body .techstore-dialog-actions > .btn-success { order: 0; }
+.techstore-jsf-body .techstore-dialog-purchase-detail .ui-dialog-footer { display: flex; justify-content: flex-end; }
+.techstore-jsf-body .techstore-dialog-purchase-detail .ui-dialog-content { max-height: calc(90dvh - 7rem); }
+.techstore-jsf-body .techstore-logout { display: inline-flex; align-items: center; gap: .5rem; }
+@media (max-width: 640px) {
+    .techstore-jsf-body .techstore-form-dialog .ui-dialog-content,
+    .techstore-jsf-body .techstore-confirm-dialog .ui-dialog-content { padding: 1rem !important; }
+    .techstore-jsf-body .techstore-dialog-actions .btn { flex: 0 1 auto; }
+}
+
+/* PrimeFaces uses the outer dialog as a viewport wrapper and renders its card
+   inside .ui-dialog-box. Keep the wrapper transparent and center one card. */
+.techstore-jsf-body .techstore-confirm-dialog.ui-dialog {
+    position: fixed !important;
+    inset: 0 !important;
+    box-sizing: border-box !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 1rem !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    pointer-events: none;
+}
+.techstore-jsf-body .techstore-confirm-dialog.ui-dialog > .ui-dialog-box {
+    position: absolute !important;
+    inset: 50% auto auto 50% !important;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box !important;
+    width: min(460px, calc(100vw - 2rem)) !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 2rem) !important;
+    margin: 0 !important;
+    overflow: auto !important;
+    border: 1px solid #d9e1e8 !important;
+    border-radius: .75rem !important;
+    background: #fff !important;
+    box-shadow: 0 1rem 2.5rem rgba(23, 50, 77, .2) !important;
+    pointer-events: auto;
+}

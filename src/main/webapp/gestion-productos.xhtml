@@ -1,0 +1,113 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Gestión de productos · TechStore</ui:define>
+    <ui:define name="content">
+        <h:form id="productosAccionesForm">
+            <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Productos &gt; <span aria-current="page">Gestión de productos</span></nav>
+            <div class="techstore-module-heading mb-3">
+                <h1 class="module-title mb-0">Gestión de productos</h1>
+                <p:button value="Registrar compra" icon="pi pi-shopping-cart" iconPos="left" outcome="/compras.xhtml" styleClass="btn btn-primary" />
+            </div>
+        </h:form>
+
+        <h:form id="gestionProductosForm">
+            <p:messages id="mensajes" globalOnly="true" severity="error,warn" showDetail="false" closable="true" />
+            <div class="dashboard-summary dashboard-summary-products mb-4">
+                <section class="card shadow-sm"><div class="card-body"><div>Total de equipos registrados</div><div class="summary-value">#{productosBean.totalEquipos}</div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Disponibles para venta</div><div class="summary-value">#{productosBean.disponiblesVenta}</div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Pendientes de identificación</div><div class="summary-value">#{productosBean.pendientesIdentificacion}</div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Vendidos</div><div class="summary-value">#{productosBean.vendidos}</div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>En revisión por devolución</div><div class="summary-value">#{productosBean.enRevision}</div></div></section>
+                <section class="card shadow-sm"><div class="card-body"><div>Baja, anulados o devueltos al proveedor</div><div class="summary-value">#{productosBean.dadosDeBaja}</div></div></section>
+            </div>
+            <div class="row g-3 mb-3 align-items-end gestion-productos-filtros">
+                <div class="col-12 col-lg-5"><p:outputLabel for="busquedaProducto" value="Buscar producto" styleClass="form-label" />
+                    <p:inputText id="busquedaProducto" value="#{productosBean.busqueda}" placeholder="Buscar por nombre, código o número de serie…" styleClass="form-control" autocomplete="off">
+                        <p:ajax event="keyup" delay="300" process="@this" update="productosTabla" listener="#{productosBean.buscar}" />
+                    </p:inputText>
+                </div>
+                <div class="col-12 col-sm-4 col-lg-2"><p:outputLabel for="filtroCategoria" value="Categoría" styleClass="form-label" />
+                    <p:selectOneMenu id="filtroCategoria" value="#{productosBean.filtroCategoria}" styleClass="w-100">
+                        <f:selectItem itemValue="0" itemLabel="Todas" /><f:selectItems value="#{productosBean.categorias}" var="cat" itemValue="#{cat.id}" itemLabel="#{cat.nombre}" />
+                        <p:ajax event="change" process="@this" update="productosTabla" listener="#{productosBean.buscar}" />
+                    </p:selectOneMenu>
+                </div>
+                <div class="col-12 col-sm-4 col-lg-2"><p:outputLabel for="filtroMarca" value="Marca" styleClass="form-label" />
+                    <p:selectOneMenu id="filtroMarca" value="#{productosBean.filtroMarca}" styleClass="w-100">
+                        <f:selectItem itemValue="0" itemLabel="Todas" /><f:selectItems value="#{productosBean.marcas}" var="marca" itemValue="#{marca.id}" itemLabel="#{marca.nombre}" />
+                        <p:ajax event="change" process="@this" update="productosTabla" listener="#{productosBean.buscar}" />
+                    </p:selectOneMenu>
+                </div>
+                <div class="col-12 col-sm-4 col-lg-3"><p:outputLabel for="filtroEstado" value="Estado" styleClass="form-label" />
+                    <p:selectOneMenu id="filtroEstado" value="#{productosBean.filtroEstado}" styleClass="w-100">
+                        <f:selectItem itemValue="TODOS" itemLabel="Todos los estados" />
+                        <f:selectItem itemValue="IDENTIFICACION_PENDIENTE" itemLabel="Pendiente de identificación" />
+                        <f:selectItem itemValue="DISPONIBLE" itemLabel="Disponible para venta" />
+                        <f:selectItem itemValue="VENDIDO" itemLabel="Vendido" />
+                        <f:selectItem itemValue="DEVUELTO_PENDIENTE_REVISION" itemLabel="Devuelto, pendiente de revisión" />
+                        <f:selectItem itemValue="EN_REVISION" itemLabel="En revisión" />
+                        <f:selectItem itemValue="REPARACION" itemLabel="En reparación" />
+                        <f:selectItem itemValue="DEVUELTO_PROVEEDOR" itemLabel="Devuelto al proveedor" />
+                        <f:selectItem itemValue="BAJA" itemLabel="Dado de baja" />
+                        <p:ajax event="change" process="@this" update="productosTabla" listener="#{productosBean.buscar}" />
+                    </p:selectOneMenu>
+                </div>
+            </div>
+            <h:panelGroup id="errorCarga" layout="block" rendered="#{not empty productosBean.errorCarga}" styleClass="alert alert-danger"><h:outputText value="#{productosBean.errorCarga}" /></h:panelGroup>
+            <h:panelGroup id="tablaPanel" layout="block" rendered="#{empty productosBean.errorCarga}" styleClass="table-responsive tabla-scroll gestion-productos-tabla">
+                <p:dataTable id="productosTabla" value="#{productosBean.productosFiltrados}" var="producto" lazy="true" paginator="#{productosBean.productosFiltrados.rowCount gt 10}" rows="10"
+                             emptyMessage="No hay productos que coincidan con los filtros." responsiveLayout="scroll"
+                             tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-productos">
+                    <p:column headerText="Código" field="codigoInventario" filterable="false" sortBy="#{producto.codigoInventario}" styleClass="techstore-unit-nowrap col-prod-codigo"><h:outputText value="#{empty producto.codigoInventario ? 'Pendiente' : producto.codigoInventario}" /></p:column>
+                    <p:column headerText="Nombre del producto" field="nombre" filterable="false" sortBy="#{producto.nombre}" styleClass="techstore-unit-wrap col-prod-nombre"><h:outputText value="#{producto.nombre}" /></p:column>
+                    <p:column headerText="Categoría" field="categoria" filterable="false" sortBy="#{producto.categoria}" styleClass="col-prod-categoria"><h:outputText value="#{producto.categoria}" /></p:column>
+                    <p:column headerText="Marca" field="marca" filterable="false" sortBy="#{producto.marca}" styleClass="col-prod-marca"><h:outputText value="#{empty producto.marca ? '—' : producto.marca}" /></p:column>
+                    <p:column headerText="Número de serie" field="numeroSerie" filterable="false" sortBy="#{producto.numeroSerie}" styleClass="techstore-unit-nowrap col-prod-serie"><h:outputText value="#{empty producto.numeroSerie ? 'Pendiente' : producto.numeroSerie}" /></p:column>
+                    <p:column headerText="Precio de venta" field="precio" filterable="false" sortBy="#{producto.precio}" styleClass="columna-numero col-prod-precio"><h:outputText value="#{producto.precio}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></p:column>
+                    <p:column headerText="Estado" field="estadoComercial" filterable="false" sortBy="#{producto.estadoComercial}" styleClass="col-prod-estado">
+                        <span class="badge #{producto.estadoComercial eq 'DISPONIBLE' ? 'text-bg-success' : (producto.estadoComercial eq 'IDENTIFICACION_PENDIENTE' ? 'text-bg-warning' : 'text-bg-secondary')}">#{productosBean.etiquetaEstado(producto.estadoComercial)}</span>
+                    </p:column>
+                    <p:column headerText="Acciones" styleClass="columna-acciones col-prod-acciones"><div class="techstore-actions">
+                        <p:commandButton value="Ver" title="Ver equipo" ariaLabel="Ver equipo" icon="pi pi-eye" iconPos="left" actionListener="#{productosBean.ver(producto)}" process="@this" update=":detalleEquipoForm:detallePanel" oncomplete="PF('detalleEquipoDialog').show();" styleClass="btn btn-outline-primary btn-sm btn-accion" />
+                        <p:commandButton value="Editar" title="Editar equipo" ariaLabel="Editar equipo" icon="pi pi-pencil" iconPos="left" disabled="#{not producto.puedeEditar}" actionListener="#{productosBean.prepararEdicion(producto)}" process="@this" update=":editarEquipoForm:editarEquipoPanel :editarEquipoForm:mensajes" oncomplete="if (args &amp;&amp; args.dialogReady) PF('editarEquipoDialog').show();" styleClass="btn btn-primary btn-sm btn-accion" />
+                    </div></p:column>
+                </p:dataTable>
+            </h:panelGroup>
+        </h:form>
+
+        <p:dialog id="detalleEquipoDialog" widgetVar="detalleEquipoDialog" header="Detalle del equipo" modal="true" closable="true" closeOnEscape="true" draggable="false" resizable="false" responsive="true" fitViewport="true" width="760" appendTo="@(body)" styleClass="techstore-form-dialog techstore-dialog-wide">
+            <h:form id="detalleEquipoForm"><p:outputPanel id="detallePanel" layout="block" styleClass="techstore-detail-grid">
+                    <div class="techstore-detail-item"><strong>Código</strong><div>#{empty productosBean.detalleSeleccionado.codigoInventario ? 'Pendiente' : productosBean.detalleSeleccionado.codigoInventario}</div></div>
+                    <div class="techstore-detail-item"><strong>Número de serie</strong><div>#{empty productosBean.detalleSeleccionado.numeroSerie ? 'Pendiente' : productosBean.detalleSeleccionado.numeroSerie}</div></div>
+                    <div class="techstore-detail-item"><strong>Nombre</strong><div>#{productosBean.detalleSeleccionado.nombre}</div></div>
+                    <div class="techstore-detail-item"><strong>Categoría / marca</strong><div>#{productosBean.detalleSeleccionado.categoria} / #{productosBean.detalleSeleccionado.marca}</div></div>
+                    <div class="techstore-detail-item"><strong>Proveedor de origen</strong><div>#{empty productosBean.detalleSeleccionado.proveedorOrigen ? 'Sin compra asociada' : productosBean.detalleSeleccionado.proveedorOrigen}</div></div>
+                    <div class="techstore-detail-item"><strong>Número de compra</strong><div>#{productosBean.detalleSeleccionado.idCompra eq 0 ? 'Sin compra asociada' : productosBean.detalleSeleccionado.idCompra}</div></div>
+                    <div class="techstore-detail-item"><strong>Número de comprobante</strong><div>#{empty productosBean.detalleSeleccionado.numeroComprobanteCompra ? 'Sin compra asociada' : productosBean.detalleSeleccionado.numeroComprobanteCompra}</div></div>
+                    <div class="techstore-detail-item"><strong>Fecha de adquisición</strong><div><h:outputText value="#{productosBean.detalleSeleccionado.fechaAdquisicion}" rendered="#{not empty productosBean.detalleSeleccionado.fechaAdquisicion}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Lima" /></h:outputText><h:outputText value="Sin compra asociada" rendered="#{empty productosBean.detalleSeleccionado.fechaAdquisicion}" /></div></div>
+                    <div class="techstore-detail-item"><strong>Costo unitario de compra</strong><div><h:outputText value="#{productosBean.detalleSeleccionado.costoUnitarioCompra}" rendered="#{not empty productosBean.detalleSeleccionado.costoUnitarioCompra}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText><h:outputText value="Sin compra asociada" rendered="#{empty productosBean.detalleSeleccionado.costoUnitarioCompra}" /></div></div>
+                    <div class="techstore-detail-item"><strong>Precio de venta</strong><div><h:outputText value="#{productosBean.detalleSeleccionado.precio}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></div></div>
+                    <div class="techstore-detail-item"><strong>Estado actual</strong><div>#{productosBean.etiquetaEstado(productosBean.detalleSeleccionado.estadoComercial)}</div></div>
+            </p:outputPanel></h:form>
+        </p:dialog>
+
+        <p:dialog id="editarEquipoDialog" widgetVar="editarEquipoDialog" header="Editar equipo" modal="true" closable="true" closeOnEscape="true" draggable="false" resizable="false" responsive="true" fitViewport="true" width="760" appendTo="@(body)" styleClass="techstore-form-dialog techstore-dialog-edit">
+            <h:form id="editarEquipoForm">
+                <p:messages id="mensajes" severity="error,fatal" showDetail="true" closable="true" />
+                <p:outputPanel id="editarEquipoPanel"><div class="row g-3 producto-edicion-grid">
+                    <div class="col-md-6"><p:outputLabel for="codigo" value="Código" styleClass="form-label" /><p:inputText id="codigo" value="#{productosBean.equipoEdicion.codigoInventario}" maxlength="50" styleClass="form-control" /></div>
+                    <div class="col-md-6"><p:outputLabel for="serie" value="Número de serie" styleClass="form-label" /><p:inputText id="serie" value="#{productosBean.equipoEdicion.numeroSerie}" maxlength="100" styleClass="form-control" /></div>
+                    <div class="col-md-6"><p:outputLabel for="nombre" value="Nombre" styleClass="required-label" /><p:inputText id="nombre" value="#{productosBean.equipoEdicion.nombre}" required="true" maxlength="150" styleClass="form-control" /></div>
+                    <div class="col-md-6"><p:outputLabel for="categoria" value="Categoría" styleClass="required-label" /><p:selectOneMenu id="categoria" value="#{productosBean.equipoEdicion.idCategoria}" required="true" styleClass="w-100"><f:selectItems value="#{productosBean.categorias}" var="cat" itemValue="#{cat.id}" itemLabel="#{cat.nombre}" /></p:selectOneMenu></div>
+                    <div class="col-md-6"><p:outputLabel for="marca" value="Marca" styleClass="required-label" /><p:selectOneMenu id="marca" value="#{productosBean.equipoEdicion.idMarca}" required="true" styleClass="w-100"><f:selectItems value="#{productosBean.marcas}" var="marca" itemValue="#{marca.id}" itemLabel="#{marca.nombre}" /></p:selectOneMenu></div>
+                    <div class="col-md-6"><p:outputLabel for="precio" value="Precio de venta" styleClass="required-label" /><p:inputNumber id="precio" value="#{productosBean.equipoEdicion.precio}" minValue="0.01" maxValue="99999999.99" decimalPlaces="2" symbol="S/ " required="true" styleClass="form-control" /></div>
+                </div></p:outputPanel>
+                <div class="techstore-dialog-actions"><p:commandButton value="Guardar cambios" icon="pi pi-check" iconPos="left" action="#{productosBean.guardarEdicion}" process="@form" update="@form :gestionProductosForm:productosTabla :guardadoExitoso" oncomplete="if (args &amp;&amp; args.guardado) PF('editarEquipoDialog').hide();" styleClass="btn btn-primary" /><p:commandButton value="Cancelar" type="button" onclick="PF('editarEquipoDialog').hide();" styleClass="btn btn-outline-primary"  icon="pi pi-times" iconPos="left"/></div>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

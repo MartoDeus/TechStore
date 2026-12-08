@@ -1,0 +1,108 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Consultar ventas · TechStore</ui:define>
+    <ui:define name="content">
+        <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Ventas &gt; <span aria-current="page">Consultar ventas</span></nav>
+        <div class="techstore-module-heading mb-3">
+            <h1 class="module-title mb-0">Consultar ventas</h1>
+            <h:link outcome="/registrar-venta.xhtml" styleClass="btn btn-primary">
+                <i class="pi pi-shopping-cart" aria-hidden="true"></i><span>Registrar venta</span>
+            </h:link>
+        </div>
+        <h:form id="historialVentaForm">
+            <p:messages id="mensajes" globalOnly="false" severity="error,warn" showDetail="false" closable="true" />
+            <h:panelGroup id="errorCargaPanel" layout="block">
+                <h:panelGroup layout="block" rendered="#{not empty ventasBean.errorCarga}" styleClass="alert alert-danger">
+                    <h:outputText value="#{ventasBean.errorCarga}" />
+                </h:panelGroup>
+            </h:panelGroup>
+
+            <h:panelGroup id="comprobantePanel" layout="block">
+                <h:panelGroup layout="block" rendered="#{not empty ventasBean.comprobante}" styleClass="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h2 class="h4">Comprobante de venta N.º <h:outputText value="#{ventasBean.comprobante.id}" /></h2>
+                        <p><strong>Fecha:</strong> <h:outputText value="#{ventasBean.comprobante.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" /></h:outputText></p>
+                        <p><strong>Comprador registrado:</strong> <h:outputText value="#{empty ventasBean.comprobante.comprador ? '—' : ventasBean.comprobante.comprador}" /></p>
+                        <p><strong>Método de pago:</strong> <h:outputText value="#{empty ventasBean.comprobante.metodoPago ? '—' : ventasBean.comprobante.metodoPago}" />
+                           <strong class="ms-3">Estado:</strong> <h:outputText value="#{empty ventasBean.comprobante.estadoPago ? '—' : ventasBean.comprobante.estadoPago}" /></p>
+                        <p><strong>Total original:</strong>
+                            <h:outputText value="#{ventasBean.comprobante.total}" rendered="#{not empty ventasBean.comprobante.total}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText>
+                            <h:outputText value="—" rendered="#{empty ventasBean.comprobante.total}" />
+                            <strong class="ms-3">Recibido:</strong>
+                            <h:outputText value="#{ventasBean.comprobante.montoRecibido}" rendered="#{not empty ventasBean.comprobante.montoRecibido}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText>
+                            <h:outputText value="—" rendered="#{empty ventasBean.comprobante.montoRecibido}" />
+                            <strong class="ms-3">Vuelto:</strong>
+                            <h:outputText value="#{ventasBean.comprobante.vuelto}" rendered="#{not empty ventasBean.comprobante.vuelto}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText>
+                            <h:outputText value="—" rendered="#{empty ventasBean.comprobante.vuelto}" />
+                        </p>
+                        <p><strong>Atendido por:</strong> <h:outputText value="#{empty ventasBean.comprobante.usuario ? '—' : ventasBean.comprobante.usuario}" /></p>
+                        <h:panelGroup layout="block" rendered="#{not empty ventasBean.comprobante.detalles}">
+                            <h3 class="h5">Unidades y precios registrados</h3>
+                            <ul class="mb-0">
+                                <ui:repeat value="#{ventasBean.comprobante.detalles}" var="detalle">
+                                    <li><h:outputText value="#{detalle.producto}" /> — código <h:outputText value="#{detalle.codigo}" /> — serie
+                                        <h:outputText value="#{detalle.numeroSerie}" /> —
+                                        <h:outputText value="#{detalle.precioUnitario}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></li>
+                                </ui:repeat>
+                            </ul>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" rendered="#{ventasBean.comprobante.ventaHistoricaSinUnidad}" styleClass="mt-3 mb-0">
+                            <span class="badge text-bg-secondary">Venta histórica</span>
+                        </h:panelGroup>
+                    </div>
+                </h:panelGroup>
+            </h:panelGroup>
+
+            <div class="mb-3">
+                <p:outputLabel for="busquedaVentas" value="Buscar venta" styleClass="form-label" />
+                <p:inputText id="busquedaVentas" value="#{ventasBean.busqueda}"
+                             placeholder="Buscar por código de venta o comprador…" styleClass="form-control">
+                    <p:ajax event="keyup" process="@this" update="ventasTablaWrapper" listener="#{ventasBean.buscar}" delay="300" />
+                </p:inputText>
+            </div>
+
+            <h:panelGroup id="ventasTablaWrapper" layout="block" styleClass="table-responsive tabla-scroll">
+                <p:dataTable id="ventasTabla" value="#{ventasBean.ventasFiltradas}" var="venta" lazy="true" paginator="#{ventasBean.ventasFiltradas.rowCount gt 10}" rows="10"
+                             emptyMessage="No hay ventas que coincidan con la búsqueda." responsiveLayout="scroll"
+                             tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-ventas">
+                    <p:column headerText="Código / ID" field="id" filterable="false" sortBy="#{venta.id}" styleClass="columna-id columna-venta-id columna-venta-corta"><h:outputText value="#{venta.id}" /></p:column>
+                    <p:column headerText="Fecha" field="fecha" filterable="false" sortBy="#{venta.fecha}" styleClass="columna-fecha columna-venta-fecha columna-venta-corta"><h:outputText value="#{venta.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" /></h:outputText></p:column>
+                    <p:column headerText="Comprador" styleClass="columna-venta-comprador">
+                        <h:outputText value="#{empty venta.comprador ? '—' : venta.comprador}" styleClass="techstore-unit-wrap" />
+                    </p:column>
+                    <p:column headerText="Productos / cantidad" styleClass="columna-venta-productos">
+                        <h:outputText value="#{empty venta.producto ? '—' : venta.producto}" styleClass="techstore-unit-wrap" />
+                        <h:outputText value=" — #{venta.cantidad}" rendered="#{not empty venta.producto}" />
+                    </p:column>
+                    <p:column headerText="Total" styleClass="columna-numero columna-venta-corta columna-venta-total">
+                        <h:outputText value="#{venta.total}" rendered="#{not empty venta.total}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText>
+                        <h:outputText value="—" rendered="#{empty venta.total}" />
+                    </p:column>
+                    <p:column headerText="Método" styleClass="columna-venta-corta columna-venta-metodo">
+                        <h:outputText value="#{empty venta.metodoPago ? '—' : venta.metodoPago}" />
+                    </p:column>
+                    <p:column headerText="Recibido / vuelto" styleClass="columna-venta-corta columna-venta-montos">
+                        <h:outputText value="#{venta.montoRecibido}" rendered="#{not empty venta.montoRecibido}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText>
+                        <h:outputText value="—" rendered="#{empty venta.montoRecibido}" />
+                        <h:outputText value=" / " />
+                        <h:outputText value="#{venta.vuelto}" rendered="#{not empty venta.vuelto}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText>
+                        <h:outputText value="—" rendered="#{empty venta.vuelto}" />
+                    </p:column>
+                    <p:column headerText="Estado de pago" styleClass="columna-venta-corta columna-venta-estado">
+                        <h:outputText value="#{empty venta.estadoPago ? '—' : venta.estadoPago}" />
+                    </p:column>
+                    <p:column headerText="Detalle" styleClass="columna-accion columna-venta-detalle">
+                        <h:link outcome="/ventas.xhtml" title="Ver detalle" aria-label="Ver detalle" styleClass="btn-accion btn btn-outline-primary">
+                            <i class="pi pi-eye" aria-hidden="true"></i><span class="visually-hidden">Ver detalle</span>
+                            <f:param name="id" value="#{venta.id}" />
+                        </h:link>
+                    </p:column>
+                </p:dataTable>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>

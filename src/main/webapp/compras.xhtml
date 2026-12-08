@@ -1,0 +1,80 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Registrar compra · TechStore</ui:define>
+    <ui:define name="content">
+        <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Compras &gt; <span aria-current="page">Registrar compra</span></nav>
+        <h1 class="module-title mb-3">Registrar compra</h1>
+        <h:panelGroup rendered="#{not empty compraBean.errorCarga}" layout="block" styleClass="alert alert-danger"><h:outputText value="#{compraBean.errorCarga}" /></h:panelGroup>
+        <h:form id="compraForm">
+            <p:messages id="mensajes" showSummary="true" showDetail="false" closable="true" />
+            <section class="card shadow-sm mb-4"><div class="card-body">
+                <h2 class="h4">Datos de la compra</h2>
+                <div class="compra-datos-grid">
+                    <div class="compra-campo compra-proveedor"><p:outputLabel for="proveedor" value="Proveedor activo" styleClass="required-label" />
+                        <p:selectOneMenu id="proveedor" value="#{compraBean.compra.idProveedor}" required="true" styleClass="w-100">
+                            <f:selectItem itemLabel="Selecciona un proveedor" itemValue="0" />
+                            <f:selectItems value="#{compraBean.proveedores}" var="prov" itemValue="#{prov.id}" itemLabel="#{prov.nombre}" />
+                            <p:ajax event="change" process="@this" update="rucProveedor" />
+                        </p:selectOneMenu></div>
+                    <div class="compra-campo compra-ruc"><p:outputLabel for="rucProveedor" value="RUC" />
+                        <p:inputText id="rucProveedor" value="#{compraBean.rucProveedor}" readonly="true" styleClass="form-control" /></div>
+                    <div class="compra-campo compra-fecha"><p:outputLabel for="fechaCompra" value="Fecha de compra" styleClass="required-label" />
+                        <p:datePicker id="fechaCompra" value="#{compraBean.compra.fechaCompra}" pattern="dd/MM/yyyy HH:mm" showTime="true" required="true" styleClass="w-100" /></div>
+                    <div class="compra-campo compra-tipo"><p:outputLabel for="tipoComprobante" value="Tipo de comprobante" styleClass="required-label" />
+                        <p:selectOneMenu id="tipoComprobante" value="#{compraBean.compra.tipoComprobante}" required="true" styleClass="w-100">
+                            <f:selectItem itemLabel="Selecciona" itemValue="" noSelectionOption="true" />
+                            <f:selectItem itemLabel="Factura" itemValue="FACTURA" /><f:selectItem itemLabel="Boleta" itemValue="BOLETA" />
+                            <f:selectItem itemLabel="Nota de venta" itemValue="NOTA_VENTA" /><f:selectItem itemLabel="Otro" itemValue="OTRO" />
+                        </p:selectOneMenu></div>
+                    <div class="compra-campo compra-numero-comprobante"><p:outputLabel for="numeroComprobante" value="Número de comprobante" styleClass="required-label" />
+                        <p:inputText id="numeroComprobante" value="#{compraBean.compra.numeroComprobante}" maxlength="40" required="true" styleClass="form-control" /></div>
+                    <div class="compra-campo compra-observaciones"><p:outputLabel for="observaciones" value="Observaciones" />
+                        <p:inputTextarea id="observaciones" value="#{compraBean.compra.observaciones}" maxlength="2000" rows="2" autoResize="false" styleClass="form-control" /></div>
+                </div>
+            </div></section>
+            <section class="card shadow-sm mb-4"><div class="card-body">
+                <h2 class="h4">Agregar productos</h2>
+                <div class="compra-producto-grid">
+                    <div class="compra-campo compra-producto-nombre"><p:outputLabel for="nombreProducto" value="Nombre del producto" styleClass="required-label" />
+                        <p:autoComplete id="nombreProducto" value="#{compraBean.borrador.nombreProducto}" completeMethod="#{compraBean.completarProducto}" minQueryLength="1" queryDelay="250" forceSelection="false" maxResults="20" styleClass="w-100" inputStyleClass="form-control" placeholder="Nombre o modelo del producto" /></div>
+                    <div class="compra-campo compra-producto-categoria"><p:outputLabel for="categoria" value="Categoría" styleClass="required-label" />
+                        <p:selectOneMenu id="categoria" value="#{compraBean.borrador.idCategoria}" styleClass="w-100">
+                            <f:selectItem itemLabel="Selecciona" itemValue="0" /><f:selectItems value="#{compraBean.categorias}" var="cat" itemValue="#{cat.id}" itemLabel="#{cat.nombre}" />
+                        </p:selectOneMenu></div>
+                    <div class="compra-campo compra-producto-marca"><p:outputLabel for="marca" value="Marca" styleClass="required-label" />
+                        <p:selectOneMenu id="marca" value="#{compraBean.borrador.idMarca}" styleClass="w-100">
+                            <f:selectItem itemLabel="Selecciona" itemValue="0" /><f:selectItems value="#{compraBean.marcas}" var="marca" itemValue="#{marca.id}" itemLabel="#{marca.nombre}" />
+                        </p:selectOneMenu></div>
+                    <div class="compra-producto-valores-grid">
+                        <div class="compra-campo compra-producto-cantidad"><p:outputLabel for="cantidad" value="Cantidad" />
+                            <p:inputNumber id="cantidad" value="#{compraBean.borrador.cantidad}" decimalPlaces="0" minValue="1" maxValue="10000"><p:ajax event="keyup" delay="300" process="@this" update=":compraForm:subtotalBorrador" /></p:inputNumber></div>
+                        <div class="compra-campo compra-producto-costo"><p:outputLabel for="costo" value="Costo unitario" />
+                            <p:inputNumber id="costo" value="#{compraBean.borrador.costoUnitario}" decimalPlaces="2" minValue="0" maxValue="99999999.99" symbol="S/ "><p:ajax event="keyup" delay="300" process="@this" update=":compraForm:subtotalBorrador" /></p:inputNumber></div>
+                        <div class="compra-campo compra-producto-precio"><p:outputLabel for="precioVenta" value="Precio venta" />
+                            <p:inputNumber id="precioVenta" value="#{compraBean.borrador.precioVenta}" decimalPlaces="2" minValue="0.01" maxValue="99999999.99" symbol="S/ "><p:ajax event="keyup" delay="300" process="@this" update=":compraForm:subtotalBorrador" /></p:inputNumber></div>
+                        <div class="compra-campo compra-producto-subtotal"><span class="form-label d-block">Subtotal</span><h:outputText id="subtotalBorrador" value="S/ #{compraBean.subtotalBorrador}" /></div>
+                        <div class="compra-producto-action"><p:commandButton value="#{compraBean.editandoDetalle ? 'Actualizar' : 'Agregar producto'}" icon="pi pi-plus" iconPos="left" action="#{compraBean.agregarDetalle}" process="@this nombreProducto categoria marca cantidad costo precioVenta" partialSubmit="true" update="detalleTabla totales subtotalBorrador mensajes nombreProducto categoria marca cantidad costo precioVenta" styleClass="btn btn-primary"><p:resetInput target="nombreProducto categoria marca cantidad costo precioVenta" /></p:commandButton></div>
+                    </div>
+                </div>
+                <div class="table-responsive tabla-scroll mt-4"><p:dataTable id="detalleTabla" value="#{compraBean.compra.detalles}" var="linea" rowIndexVar="rowIndex" emptyMessage="Sin productos agregados." tableStyleClass="table table-striped align-middle tabla-estandar tabla-compra-detalles">
+                    <p:column headerText="Producto"><h:outputText value="#{linea.nombreProducto}" /></p:column>
+                    <p:column headerText="Categoría"><h:outputText value="#{linea.categoria}" /></p:column>
+                    <p:column headerText="Marca"><h:outputText value="#{linea.marca}" /></p:column>
+                    <p:column headerText="Cantidad" styleClass="columna-cantidad"><h:outputText value="#{linea.cantidad}" /></p:column>
+                    <p:column headerText="Costo unitario" styleClass="columna-importe"><h:outputText value="#{linea.costoUnitario}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></p:column>
+                    <p:column headerText="Precio venta" styleClass="columna-importe"><h:outputText value="#{linea.precioVenta}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></p:column>
+                    <p:column headerText="Subtotal" styleClass="columna-importe"><h:outputText value="#{linea.subtotal}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></p:column>
+                    <p:column headerText="Acciones">
+                        <p:commandButton value="Editar" title="Editar producto" ariaLabel="Editar producto" icon="pi pi-pencil" iconPos="left" actionListener="#{compraBean.prepararEdicion(rowIndex)}" process="@this" update=":compraForm:nombreProducto :compraForm:categoria :compraForm:marca :compraForm:cantidad :compraForm:costo :compraForm:precioVenta :compraForm:subtotalBorrador" styleClass="btn btn-outline-primary btn-sm btn-accion" />
+                        <p:commandButton value="Retirar" title="Retirar producto" ariaLabel="Retirar producto" icon="pi pi-trash" iconPos="left" actionListener="#{compraBean.retirar(rowIndex)}" process="@this" update=":compraForm:detalleTabla :compraForm:totales" styleClass="btn btn-danger btn-sm btn-accion" />
+                    </p:column>
+                    <p:columnGroup type="footer"><p:row><p:column colspan="3" footerText="Totales"/><p:column><f:facet name="footer"><h:outputText value="#{compraBean.totalEquipos}" /></f:facet></p:column><p:column colspan="2"/><p:column><f:facet name="footer"><h:outputText value="#{compraBean.importeTotal}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></f:facet></p:column><p:column/></p:row></p:columnGroup>
+                </p:dataTable></div>
+                <h:panelGroup id="totales" layout="block" styleClass="compra-totales"><strong>Equipos: #{compraBean.totalEquipos}</strong><strong>Importe: S/ #{compraBean.importeTotal}</strong></h:panelGroup>
+                <div class="techstore-dialog-actions compra-form-actions"><p:commandButton value="Cancelar" icon="pi pi-times" iconPos="left" actionListener="#{compraBean.cancelar}" process="@this" update="@form" styleClass="btn btn-outline-primary" />
+                    <p:commandButton value="Registrar compra" icon="pi pi-shopping-cart" iconPos="left" action="#{compraBean.registrar}" process="@form" update="@form :guardadoExitoso" styleClass="btn btn-primary" /></div>
+            </div></section>
+        </h:form>
+    </ui:define>
+</ui:composition>

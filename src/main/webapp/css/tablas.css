@@ -1,0 +1,588 @@
+/* Listados de TechStore. El desplazamiento queda dentro del listado en pantallas estrechas. */
+.tabla-scroll {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+}
+.tabla-scroll .ui-datatable-tablewrapper {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.tabla-scroll table.tabla-estandar {
+    --ancho-boton-accion: 2.35rem;
+    --espacio-acciones: 6px;
+    --margen-celda: .5rem;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+}
+.tabla-estandar.tabla-catalogo { min-width: 0; }
+.tabla-estandar.tabla-detallada { min-width: 0; }
+.tabla-estandar.tabla-inventario { min-width: 0; }
+.tabla-estandar.tabla-asignaciones { min-width: 0; }
+.tabla-estandar.tabla-venta-productos {
+    min-width: 0;
+}
+.tabla-estandar.tabla-proveedores {
+    min-width: 0;
+}
+.tabla-estandar.tabla-carrito-venta {
+    min-width: 0;
+}
+.tabla-estandar.tabla-ventas {
+    min-width: 0;
+}
+.tabla-estandar.tabla-devoluciones-resultados { min-width: 0; }
+.tabla-estandar.tabla-devoluciones-historial { min-width: 0; }
+.venta-productos-scroll .ui-datatable,
+.venta-productos-scroll .ui-datatable-tablewrapper,
+.venta-carrito-scroll .ui-datatable,
+.venta-carrito-scroll .ui-datatable-tablewrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+.tabla-scroll table.tabla-productos {
+    min-width: 0;
+}
+
+/* PrimeFaces aplica content-box y padding al encabezado de su DataTable. */
+.tabla-scroll table.tabla-estandar > thead > tr > th,
+.tabla-scroll table.tabla-estandar > tbody > tr > td {
+    box-sizing: border-box !important;
+    padding: .55rem var(--margen-celda);
+    vertical-align: middle;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.tabla-scroll table.tabla-estandar > thead > tr > th {
+    background: #f8f9fa;
+    color: #495057;
+    font-weight: 700;
+}
+.tabla-estandar > tbody > tr {
+    height: 3rem;
+}
+.tabla-scroll table.tabla-estandar > tbody > tr > td {
+    background-color: #fff;
+    border-bottom: 1px solid #e9ecef;
+    box-shadow: none;
+}
+.tabla-scroll table.tabla-estandar > tbody > tr:nth-child(odd) > td {
+    background-color: #f2f2f2;
+}
+.tabla-scroll table.tabla-estandar > tbody > tr:hover > td {
+    background-color: #e9ecef;
+}
+
+/* Se reserva espacio para datos cortos. Los nombres y descripciones se reparten el resto. */
+.tabla-estandar th.columna-id { width: 4.5rem; }
+.tabla-estandar th.columna-numero { width: 7rem; }
+.tabla-estandar th.columna-telefono { width: 9rem; }
+.tabla-estandar th.columna-documento,
+.tabla-estandar th.columna-fecha { width: 10rem; }
+.tabla-estandar th.columna-formulario { width: 15rem; }
+.tabla-estandar th.columna-venta-id { width: 6rem; }
+.tabla-estandar th.columna-venta-fecha { width: 10rem; }
+.tabla-estandar th.columna-venta-comprador { width: 13rem; }
+.tabla-estandar th.columna-venta-productos { width: 15rem; }
+.tabla-estandar th.columna-venta-total { width: 8rem; }
+.tabla-estandar th.columna-venta-metodo { width: 9rem; }
+.tabla-estandar th.columna-venta-montos { width: 12rem; }
+.tabla-estandar th.columna-venta-estado { width: 8.5rem; }
+.tabla-estandar th.columna-venta-detalle { width: 8rem; }
+.tabla-estandar th.columna-venta-producto { width: 15rem; }
+.tabla-estandar th.columna-venta-modelo { width: 9rem; }
+.tabla-estandar th.columna-venta-categoria { width: 10rem; }
+.tabla-estandar th.columna-venta-marca { width: 9rem; }
+.tabla-estandar th.columna-venta-precio { width: 7rem; }
+.tabla-estandar th.columna-venta-stock { width: 4.2rem; }
+.tabla-estandar th.columna-venta-cantidad { width: 7rem; }
+.tabla-estandar th.columna-proveedor-nombre { width: 18rem; }
+.tabla-estandar th.columna-proveedor-ruc { width: 8rem; }
+.tabla-estandar th.columna-proveedor-contacto { width: 14rem; }
+.tabla-estandar th.columna-proveedor-telefono { width: 9rem; }
+.tabla-estandar th.columna-proveedor-correo { width: 16rem; }
+.tabla-estandar th.columna-proveedor-direccion { width: 16rem; }
+.tabla-estandar th.columna-proveedor-estado { width: 7rem; }
+.tabla-estandar th.columna-proveedor-acciones { width: 24rem; }
+.tabla-estandar.tabla-proveedores th.columna-proveedor-nombre { width: 14%; }
+.tabla-estandar.tabla-proveedores th.columna-proveedor-ruc { width: 12%; }
+.tabla-estandar.tabla-proveedores th.columna-proveedor-contacto { width: 13%; }
+.tabla-estandar.tabla-proveedores th.columna-proveedor-telefono { width: 9%; }
+.tabla-estandar.tabla-proveedores th.columna-proveedor-correo { width: 14%; }
+.tabla-estandar.tabla-proveedores th.columna-proveedor-direccion { width: 15%; }
+.tabla-estandar.tabla-proveedores th.columna-proveedor-estado { width: 8%; }
+.tabla-estandar.tabla-proveedores th.columna-proveedor-acciones { width: 15% !important; }
+.tabla-estandar.tabla-carrito-venta th.venta-carrito-producto { width: 40%; }
+.tabla-estandar.tabla-carrito-venta th.venta-carrito-precio,
+.tabla-estandar.tabla-carrito-venta th.venta-carrito-total { width: 20%; }
+.tabla-estandar.tabla-carrito-venta th.venta-carrito-cantidad { width: 7rem; }
+.ui-inputnumber.cantidad-venta,
+.tabla-carrito-venta .ui-inputnumber.cantidad-carrito {
+    display: inline-block;
+    width: 5.5rem !important;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.ui-inputnumber.cantidad-venta > input,
+.tabla-carrito-venta .ui-inputnumber.cantidad-carrito > input {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+    height: 2.25rem;
+    padding: .375rem .45rem;
+    box-sizing: border-box;
+    text-align: right;
+}
+.tabla-estandar th.columna-revision { width: 17rem; }
+.tabla-estandar.tabla-ventas .columna-venta-corta {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+}
+.tabla-estandar .techstore-unit-nowrap { white-space: nowrap; }
+.tabla-estandar .techstore-unit-wrap,
+.tabla-estandar .badge {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.tabla-estandar td .techstore-unit-wrap { display: inline-block; }
+
+/* El ancho reservado incluye los botones, el espacio entre ellos, padding y bordes. */
+.tabla-estandar th.columna-accion {
+    width: calc(var(--ancho-boton-accion) + 2 * var(--margen-celda) + 2px);
+}
+.tabla-estandar th.columna-acciones {
+    width: calc(2 * var(--ancho-boton-accion) + var(--espacio-acciones) + 2 * var(--margen-celda) + 2px);
+}
+.tabla-estandar .techstore-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--espacio-acciones);
+}
+.tabla-estandar .techstore-actions > form { margin: 0; }
+.tabla-estandar .techstore-review-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--espacio-acciones);
+}
+.tabla-estandar .techstore-review-actions .ui-selectonemenu {
+    width: min(100%, 15rem);
+    max-width: 100%;
+}
+.tabla-estandar .techstore-pending-identification { min-width: 0; }
+
+/* Listados ajustados en gestión, registro e historial de compras. */
+.tabla-scroll table.tabla-compra-detalles {
+    --ancho-boton-accion: 6.5rem;
+    --espacio-acciones: .4rem;
+    min-width: 0;
+}
+.tabla-scroll table.tabla-proveedores {
+    min-width: 0;
+}
+.tabla-scroll table.tabla-compras-historial {
+    --ancho-boton-accion: 2.5rem;
+    --espacio-acciones: .4rem;
+    min-width: 0;
+}
+
+/* La tabla permanece dentro del contenedor; el scroll aparece solo si sus
+   controles requieren más espacio que el disponible. */
+.tabla-scroll .ui-datatable,
+.tabla-scroll .ui-datatable-tablewrapper,
+.tabla-scroll table.tabla-estandar {
+    width: 100%;
+    max-width: 100%;
+}
+.tabla-estandar th.columna-acciones,
+.tabla-estandar td.columna-acciones,
+.tabla-estandar th.columna-accion,
+.tabla-estandar td.columna-accion {
+    min-width: 7rem;
+}
+.tabla-estandar .techstore-actions .btn-accion {
+    min-width: 2.35rem;
+    width: auto;
+    min-height: 2.35rem;
+    height: auto;
+    padding: .35rem .55rem;
+    white-space: normal;
+}
+.tabla-estandar .techstore-actions .btn-accion .ui-button-icon-left {
+    flex: none;
+}
+.tabla-estandar .text-nowrap,
+.tabla-estandar .techstore-unit-nowrap {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+}
+.tabla-estandar.tabla-proveedores td.columna-proveedor-ruc,
+.tabla-estandar.tabla-proveedores th.columna-proveedor-ruc {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+}
+.tabla-estandar .text-end,
+.tabla-estandar .columna-cantidad,
+.tabla-estandar .columna-importe {
+    text-align: right !important;
+}
+.tabla-estandar th {
+    line-height: 1.25;
+}
+.tabla-estandar .ui-paginator {
+    white-space: normal;
+}
+
+/* Column alignment for the current inventory view. */
+.tabla-existencias > thead > tr > th.existencias-izquierda,
+.tabla-existencias > tbody > tr > td.existencias-izquierda { text-align: left !important; }
+.tabla-existencias > thead > tr > th.existencias-precio,
+.tabla-existencias > tbody > tr > td.existencias-precio { text-align: right !important; }
+.tabla-existencias > thead > tr > th.existencias-cantidad,
+.tabla-existencias > tbody > tr > td.existencias-cantidad { text-align: center !important; }
+.tabla-existencias > thead > tr > th { vertical-align: middle !important; }
+
+/* Diálogo único de confirmación para las acciones destructivas. */
+.techstore-confirm-dialog .ui-dialog-content { padding: 1.25rem; }
+.techstore-confirm-dialog .ui-confirm-dialog-message {
+    display: block;
+    margin: 0 0 1rem;
+    line-height: 1.5;
+}
+.techstore-confirm-dialog .ui-dialog-buttonpane {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+}
+@media (max-width: 768px) {
+    .tabla-scroll { overflow-x: auto; }
+    .tabla-scroll .ui-datatable-tablewrapper { overflow-x: auto; }
+    .tabla-estandar .techstore-actions { flex-wrap: nowrap; }
+}
+@media (max-width: 1000px) {
+    /* En ventanas angostas se conserva el ancho mínimo que necesitan códigos,
+       importes y acciones; el desplazamiento queda contenido en el listado. */
+    .tabla-scroll table.tabla-catalogo { min-width: 40rem; }
+    .tabla-scroll table.tabla-detallada { min-width: 50rem; }
+    .tabla-scroll table.tabla-inventario { min-width: 58rem; }
+    .tabla-scroll table.tabla-asignaciones { min-width: 62rem; }
+    .tabla-scroll table.tabla-venta-productos { min-width: 56rem; }
+    .tabla-scroll table.tabla-proveedores { min-width: 62rem; }
+    .tabla-scroll table.tabla-carrito-venta { min-width: 40rem; }
+    .tabla-scroll table.tabla-ventas { min-width: 68rem; }
+    .tabla-scroll table.tabla-devoluciones-resultados { min-width: 58rem; }
+    .tabla-scroll table.tabla-devoluciones-historial { min-width: 68rem; }
+    .tabla-scroll table.tabla-compra-detalles { min-width: 60rem; }
+    .tabla-scroll table.tabla-compras-historial { min-width: 70rem; }
+    .tabla-scroll:has(table.tabla-estandar)::after {
+        content: "Desliza horizontalmente dentro de la tabla para ver todas las columnas";
+        display: block;
+        padding: .4rem .2rem 0;
+        color: #6c757d;
+        font-size: .75rem;
+    }
+}
+
+.tabla-estandar .btn-accion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--ancho-boton-accion);
+    height: 42px;
+    margin: 0;
+    padding: 0 .45rem;
+    font-size: .79rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+}
+.tabla-estandar .btn-accion.ui-button .ui-button-text {
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    white-space: normal;
+}
+
+/* Estándar final de filas y columnas de acciones. */
+.tabla-estandar th.columna-acciones,
+.tabla-estandar td.columna-acciones,
+.tabla-estandar th.columna-accion,
+.tabla-estandar td.columna-accion { width: 1%; min-width: 5rem; white-space: nowrap; }
+.tabla-estandar .techstore-actions {
+    display: flex; width: max-content; max-width: 100%; flex-wrap: nowrap !important;
+    align-items: center; gap: 8px;
+}
+.tabla-estandar .techstore-actions > form { display: flex; flex: 0 0 auto; margin: 0; }
+.tabla-estandar .techstore-actions .btn-accion {
+    box-sizing: border-box; display: inline-flex; flex: 0 0 32px; align-items: center; justify-content: center;
+    width: 32px; min-width: 32px; max-width: 32px; height: 32px; min-height: 32px; padding: 0; line-height: 1; white-space: nowrap;
+}
+.tabla-estandar .techstore-actions .btn-accion .ui-button-text {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.tabla-estandar.tabla-proveedores th.columna-proveedor-acciones,
+.tabla-estandar.tabla-proveedores td.columna-proveedor-acciones { width: 10rem !important; min-width: 10rem; }
+.tabla-estandar.tabla-detallada.tabla-clientes th.columna-acciones,
+.tabla-estandar.tabla-detallada.tabla-clientes td.columna-acciones,
+.tabla-estandar.tabla-detallada.tabla-usuarios th.columna-acciones,
+.tabla-estandar.tabla-detallada.tabla-usuarios td.columna-acciones { width: 11rem; min-width: 11rem; }
+.tabla-estandar.tabla-catalogo th.columna-acciones,
+.tabla-estandar.tabla-catalogo td.columna-acciones,
+.tabla-estandar.tabla-compras-historial th.columna-acciones,
+.tabla-estandar.tabla-compras-historial td.columna-acciones { width: 6rem; min-width: 6rem; }
+.tabla-estandar.tabla-ventas th.columna-accion,
+.tabla-estandar.tabla-ventas td.columna-accion,
+.tabla-estandar.tabla-devoluciones-resultados th.columna-accion,
+.tabla-estandar.tabla-devoluciones-resultados td.columna-accion { width: 3.5rem; min-width: 3.5rem; }
+.tabla-estandar .techstore-actions .btn-accion .pi { font-size: .95rem; line-height: 1; }
+.tabla-estandar td.columna-accion > a.btn-accion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    white-space: nowrap;
+}
+
+/* Gestión de productos: columnas y acciones dimensionadas para la tabla fija. */
+.gestion-productos-tabla table.tabla-productos {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+.gestion-productos-tabla table.tabla-productos th {
+    padding-top: .3rem !important;
+    padding-bottom: .3rem !important;
+}
+.gestion-productos-tabla table.tabla-productos th,
+.empleados-tabla table.tabla-empleados th,
+.tabla-estandar.tabla-devoluciones-resultados th,
+.tabla-estandar.tabla-devoluciones-historial th {
+    padding-top: .45rem;
+    padding-bottom: .45rem;
+    line-height: 1.2;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none;
+}
+.gestion-productos-tabla table.tabla-productos th.col-prod-codigo,
+.gestion-productos-tabla table.tabla-productos td.col-prod-codigo { width: 8% !important; }
+.gestion-productos-tabla table.tabla-productos th.col-prod-nombre,
+.gestion-productos-tabla table.tabla-productos td.col-prod-nombre { width: 17% !important; }
+.gestion-productos-tabla table.tabla-productos th.col-prod-categoria,
+.gestion-productos-tabla table.tabla-productos td.col-prod-categoria { width: 12% !important; }
+.gestion-productos-tabla table.tabla-productos th.col-prod-marca,
+.gestion-productos-tabla table.tabla-productos td.col-prod-marca { width: 10% !important; }
+.gestion-productos-tabla table.tabla-productos th.col-prod-serie,
+.gestion-productos-tabla table.tabla-productos td.col-prod-serie { width: 15% !important; }
+.gestion-productos-tabla table.tabla-productos th.col-prod-precio,
+.gestion-productos-tabla table.tabla-productos td.col-prod-precio { width: 11% !important; }
+.gestion-productos-tabla table.tabla-productos th.col-prod-estado,
+.gestion-productos-tabla table.tabla-productos td.col-prod-estado { width: 15% !important; }
+.gestion-productos-tabla table.tabla-productos th.col-prod-acciones,
+.gestion-productos-tabla table.tabla-productos td.col-prod-acciones {
+    width: 12% !important;
+    min-width: 7.5rem;
+    white-space: nowrap !important;
+}
+.gestion-productos-tabla table.tabla-productos th.col-prod-acciones { overflow-wrap: normal !important; }
+
+/* Empleados: proporciones solicitadas para aprovechar el ancho disponible. */
+.empleados-tabla table.tabla-empleados {
+    width: 100%;
+    table-layout: fixed;
+}
+.empleados-tabla table.tabla-empleados th.col-emp-nombre,
+.empleados-tabla table.tabla-empleados td.col-emp-nombre { width: 27% !important; }
+.empleados-tabla table.tabla-empleados th.col-emp-documento,
+.empleados-tabla table.tabla-empleados td.col-emp-documento { width: 18% !important; }
+.empleados-tabla table.tabla-empleados th.col-emp-telefono,
+.empleados-tabla table.tabla-empleados td.col-emp-telefono { width: 16% !important; }
+.empleados-tabla table.tabla-empleados th.col-emp-direccion,
+.empleados-tabla table.tabla-empleados td.col-emp-direccion { width: 27% !important; }
+.empleados-tabla table.tabla-empleados th.col-emp-acciones,
+.empleados-tabla table.tabla-empleados td.col-emp-acciones {
+    width: 12% !important;
+    min-width: 7.5rem;
+    white-space: nowrap !important;
+}
+.empleados-tabla table.tabla-empleados th.col-emp-acciones { overflow-wrap: normal !important; }
+
+/* Devoluciones: preservar palabras completas y desplazar dentro de la tabla. */
+.tabla-scroll table.tabla-devoluciones-resultados {
+    width: 100%;
+    min-width: 90rem;
+    table-layout: fixed;
+}
+.tabla-devoluciones-resultados th.col-dev-res-codigo,
+.tabla-devoluciones-resultados td.col-dev-res-codigo { width: 7rem !important; }
+.tabla-devoluciones-resultados th.col-dev-res-serie,
+.tabla-devoluciones-resultados td.col-dev-res-serie { width: 9rem !important; }
+.tabla-devoluciones-resultados th.col-dev-res-producto,
+.tabla-devoluciones-resultados td.col-dev-res-producto { width: 14rem !important; }
+.tabla-devoluciones-resultados th.col-dev-res-categoria,
+.tabla-devoluciones-resultados td.col-dev-res-categoria { width: 11rem !important; }
+.tabla-devoluciones-resultados th.col-dev-res-marca,
+.tabla-devoluciones-resultados td.col-dev-res-marca { width: 10rem !important; }
+.tabla-devoluciones-resultados th.col-dev-res-precio,
+.tabla-devoluciones-resultados td.col-dev-res-precio { width: 7rem !important; }
+.tabla-devoluciones-resultados th.col-dev-res-estado,
+.tabla-devoluciones-resultados td.col-dev-res-estado { width: 13rem !important; }
+.tabla-devoluciones-resultados th.col-dev-res-acciones,
+.tabla-devoluciones-resultados td.col-dev-res-acciones { width: 19rem !important; min-width: 19rem; }
+.tabla-scroll table.tabla-devoluciones-historial {
+    width: 100%;
+    min-width: 99rem;
+    table-layout: fixed;
+}
+.tabla-devoluciones-historial th.col-dev-hist-fecha,
+.tabla-devoluciones-historial td.col-dev-hist-fecha { width: 8rem !important; }
+.tabla-devoluciones-historial th.col-dev-hist-producto,
+.tabla-devoluciones-historial td.col-dev-hist-producto { width: 12rem !important; }
+.tabla-devoluciones-historial th.col-dev-hist-codigo,
+.tabla-devoluciones-historial td.col-dev-hist-codigo { width: 7rem !important; }
+.tabla-devoluciones-historial th.col-dev-hist-serie,
+.tabla-devoluciones-historial td.col-dev-hist-serie { width: 8rem !important; }
+.tabla-devoluciones-historial th.col-dev-hist-venta,
+.tabla-devoluciones-historial td.col-dev-hist-venta { width: 5rem !important; }
+.tabla-devoluciones-historial th.col-dev-hist-motivo,
+.tabla-devoluciones-historial td.col-dev-hist-motivo { width: 10rem !important; }
+.tabla-devoluciones-historial th.col-dev-hist-observaciones,
+.tabla-devoluciones-historial td.col-dev-hist-observaciones { width: 12rem !important; }
+.tabla-devoluciones-historial th.col-dev-hist-estado,
+.tabla-devoluciones-historial td.col-dev-hist-estado { width: 8rem !important; }
+.tabla-devoluciones-historial th.col-dev-hist-revision,
+.tabla-devoluciones-historial td.col-dev-hist-revision { width: 15rem !important; }
+.tabla-devoluciones-historial th.col-dev-hist-revisor,
+.tabla-devoluciones-historial td.col-dev-hist-revisor { width: 9rem !important; }
+.tabla-devoluciones-historial th.col-dev-hist-revisada,
+.tabla-devoluciones-historial td.col-dev-hist-revisada { width: 9rem !important; }
+.tabla-devoluciones-historial td { overflow-wrap: anywhere; word-break: normal; }
+
+/* Detalle de compra: conservar las líneas comerciales separadas de las unidades. */
+.compra-detalle-resumen {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem 1.25rem;
+    padding: .85rem 1rem;
+    border: 1px solid #e1e6eb;
+    border-radius: .5rem;
+    background: #f8f9fa;
+}
+.compra-detalle-resumen > div { min-width: 0; overflow-wrap: anywhere; }
+.compra-detalle-resumen .compra-detalle-observaciones { grid-column: 1 / -1; }
+.compra-detalle-tabs .ui-tabs-panels { padding: 1rem 0 0; }
+.tabla-scroll table.tabla-detalle-compra-lineas { width: 100%; min-width: 0; table-layout: fixed; }
+.tabla-detalle-compra-lineas th,
+.tabla-detalle-compra-lineas td { overflow-wrap: anywhere; word-break: normal; }
+.tabla-detalle-compra-lineas th.col-compra-linea-producto,
+.tabla-detalle-compra-lineas td.col-compra-linea-producto { width: 22% !important; }
+.tabla-detalle-compra-lineas th.col-compra-linea-categoria,
+.tabla-detalle-compra-lineas td.col-compra-linea-categoria { width: 15% !important; }
+.tabla-detalle-compra-lineas th.col-compra-linea-marca,
+.tabla-detalle-compra-lineas td.col-compra-linea-marca { width: 13% !important; }
+.tabla-detalle-compra-lineas th.col-compra-linea-cantidad,
+.tabla-detalle-compra-lineas td.col-compra-linea-cantidad { width: 8% !important; }
+.tabla-detalle-compra-lineas th.col-compra-linea-costo,
+.tabla-detalle-compra-lineas td.col-compra-linea-costo { width: 15% !important; }
+.tabla-detalle-compra-lineas th.col-compra-linea-precio,
+.tabla-detalle-compra-lineas td.col-compra-linea-precio { width: 15% !important; }
+.tabla-detalle-compra-lineas th.col-compra-linea-subtotal,
+.tabla-detalle-compra-lineas td.col-compra-linea-subtotal { width: 12% !important; }
+.tabla-scroll table.tabla-unidades-compra { width: 100%; min-width: 70rem; table-layout: fixed; }
+.tabla-unidades-compra th.col-unidad-id, .tabla-unidades-compra td.col-unidad-id { width: 6rem !important; }
+.tabla-unidades-compra th.col-unidad-producto, .tabla-unidades-compra td.col-unidad-producto { width: 18rem !important; }
+.tabla-unidades-compra th.col-unidad-codigo, .tabla-unidades-compra td.col-unidad-codigo { width: 14rem !important; }
+.tabla-unidades-compra th.col-unidad-serie, .tabla-unidades-compra td.col-unidad-serie { width: 14rem !important; }
+.tabla-unidades-compra th.col-unidad-estado, .tabla-unidades-compra td.col-unidad-estado { width: 18rem !important; }
+.unidades-compra-filtros { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); gap: 1rem; align-items: end; }
+@media (max-width: 640px) {
+    .compra-detalle-resumen { grid-template-columns: minmax(0, 1fr); }
+    .compra-detalle-resumen .compra-detalle-observaciones { grid-column: auto; }
+    .unidades-compra-filtros { grid-template-columns: minmax(0, 1fr); }
+}
+.tabla-estandar > tbody > tr { height: auto; min-height: 2.75rem; }
+.tabla-estandar .techstore-unit-wrap { overflow-wrap: break-word; word-break: normal; hyphens: auto; }
+.tabla-estandar th.columna-numero,
+.tabla-estandar th.columna-cantidad,
+.tabla-estandar th.columna-importe,
+.tabla-estandar th.text-end { text-align: right !important; }
+
+/* Acciones compactas: el ancho reservado depende del número de iconos. */
+.gestion-productos-tabla table.tabla-productos { min-width: 0; }
+.tabla-estandar th.columna-acciones,
+.tabla-estandar td.columna-acciones,
+.tabla-estandar th.columna-accion,
+.tabla-estandar td.columna-accion {
+    width: 1%;
+    min-width: 5rem;
+    white-space: nowrap;
+}
+.tabla-estandar .techstore-actions {
+    display: flex;
+    width: max-content;
+    max-width: 100%;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 8px;
+}
+.tabla-estandar .techstore-actions > form { display: flex; flex: 0 0 auto; margin: 0; }
+.tabla-estandar .techstore-actions .btn-accion {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    min-width: 32px;
+    max-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    line-height: 1;
+    white-space: nowrap;
+}
+.tabla-estandar .techstore-actions .btn-accion .ui-button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+.tabla-estandar.tabla-proveedores th.columna-proveedor-acciones,
+.tabla-estandar.tabla-proveedores td.columna-proveedor-acciones { width: 10rem !important; min-width: 10rem; }
+.tabla-estandar th.columna-cantidad,
+.tabla-estandar th.columna-importe,
+.tabla-estandar th.text-end,
+.tabla-estandar td.columna-cantidad,
+.tabla-estandar td.columna-importe,
+.tabla-estandar td.text-end { text-align: right !important; }
+.tabla-estandar > tbody > tr { height: auto; min-height: 2.75rem; }

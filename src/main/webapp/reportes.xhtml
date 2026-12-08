@@ -1,0 +1,29 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Resumen de solo lectura · TechStore</ui:define>
+    <ui:define name="content">
+        <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Reportes &gt; <span aria-current="page">Resumen de solo lectura</span></nav>
+        <h1 class="module-title mb-3">Resumen de solo lectura</h1>
+        <p class="text-secondary">Resumen de solo lectura calculado con los registros actuales.</p>
+        <h:panelGroup layout="block" rendered="#{not empty reportesBean.errorCarga}" styleClass="alert alert-danger">
+            <h:outputText value="#{reportesBean.errorCarga}" />
+        </h:panelGroup>
+        <h:panelGroup layout="block" rendered="#{empty reportesBean.errorCarga}" styleClass="table-responsive tabla-scroll">
+            <table class="table table-striped table-hover align-middle tabla-estandar bg-white">
+                <thead><tr><th>Indicador</th><th>Total</th></tr></thead>
+                <tbody>
+                    <tr><td>Activos operativos</td><td><h:outputText value="#{reportesBean.activosOperativos}" /></td></tr>
+                    <tr><td>Activos en mantenimiento</td><td><h:outputText value="#{reportesBean.activosMantenimiento}" /></td></tr>
+                    <tr><td>Activos dados de baja</td><td><h:outputText value="#{reportesBean.activosBaja}" /></td></tr>
+                    <tr><td>Empleados</td><td><h:outputText value="#{reportesBean.empleados}" /></td></tr>
+                    <tr><td>Asignaciones vigentes</td><td><h:outputText value="#{reportesBean.asignacionesVigentes}" /></td></tr>
+                    <tr><td>Devoluciones registradas</td><td><h:outputText value="#{reportesBean.devolucionesRegistradas}" /></td></tr>
+                    <tr><td>Ventas comerciales</td><td><h:outputText value="#{reportesBean.ventasRegistradas}" /></td></tr>
+                </tbody>
+            </table>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

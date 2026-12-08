@@ -1,0 +1,87 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Empleados · TechStore</ui:define>
+    <ui:define name="content">
+        <h:form id="empleadosAccionesForm">
+            <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Personal &gt; <span aria-current="page">Empleados</span></nav>
+            <div class="techstore-module-heading">
+                <h1 class="module-title mb-0">Empleados</h1>
+                <p:commandButton value="Agregar nuevo" action="#{empleadosBean.prepararNuevo}"
+                                 process="@this" resetValues="true"
+                                 update=":empleadoDialogForm:dialogFields :empleadoDialogForm:mensajes"
+                                 oncomplete="if (args &amp;&amp; args.dialogReady) PF('empleadoDialog').show();"
+                                 styleClass="btn btn-primary"  icon="pi pi-plus" iconPos="left"/>
+            </div>
+        </h:form>
+        <p:dialog id="empleadoDialog" widgetVar="empleadoDialog"
+                  header="#{empleadosBean.editando ? 'Editar empleado' : 'Agregar empleado'}"
+                  modal="true" closable="true" closeOnEscape="true" draggable="false" resizable="false"
+                  my="center" position="center" responsive="true" fitViewport="true" width="720"
+                  appendTo="@(body)" styleClass="techstore-form-dialog"
+                  visible="#{empleadosBean.editando}">
+            <h:form id="empleadoDialogForm">
+                <p:messages id="mensajes" severity="error,fatal" showDetail="true" skipDetailIfEqualsSummary="true" closable="true" />
+                <p:outputPanel id="dialogFields">
+                    <h:inputHidden id="empleadoId" value="#{empleadosBean.empleado.id}" />
+                    <div class="techstore-form">
+                        <p:outputLabel for="tipoDoc" value="Tipo de documento" styleClass="required-label" />
+                        <p:selectOneMenu id="tipoDoc" value="#{empleadosBean.empleado.tipoDoc}" required="true" styleClass="w-100">
+                            <f:selectItem itemLabel="DNI" itemValue="DNI" />
+                            <f:selectItem itemLabel="Carné de extranjería" itemValue="CE" />
+                            <f:selectItem itemLabel="Pasaporte" itemValue="Pasaporte" />
+                        </p:selectOneMenu>
+                        <p:outputLabel for="nombre" value="Nombre completo" styleClass="required-label" />
+                        <p:inputText id="nombre" value="#{empleadosBean.empleado.razonSoc}" maxlength="120" required="true" styleClass="form-control" />
+                        <p:outputLabel for="documento" value="Número de documento" styleClass="required-label" />
+                        <p:inputText id="documento" value="#{empleadosBean.empleado.numDoc}" maxlength="20" required="true" styleClass="form-control" />
+                        <p:outputLabel for="telefono" value="Teléfono" styleClass="optional-label" />
+                        <p:inputText id="telefono" value="#{empleadosBean.empleado.telefono}" maxlength="20" styleClass="form-control" />
+                        <p:outputLabel for="direccion" value="Dirección" styleClass="optional-label" />
+                        <p:inputText id="direccion" value="#{empleadosBean.empleado.direccion}" maxlength="50" styleClass="form-control" />
+                    </div>
+                </p:outputPanel>
+                <div class="techstore-dialog-actions">
+                    <p:commandButton value="Guardar" action="#{empleadosBean.guardar}" process="@form"
+                                     update="@form :empleadosTablaForm:tabla :notificaciones :guardadoExitoso"
+                                     oncomplete="if (args &amp;&amp; args.guardado) PF('empleadoDialog').hide();"
+                                     styleClass="btn btn-primary"  icon="pi pi-save" iconPos="left"/>
+                    <p:commandButton value="Cancelar" type="button" onclick="PF('empleadoDialog').hide();"
+                                     styleClass="btn btn-outline-secondary"  icon="pi pi-times" iconPos="left"/>
+                </div>
+            </h:form>
+        </p:dialog>
+
+        <h:form id="empleadosTablaForm">
+            <div class="table-responsive tabla-scroll empleados-tabla">
+                <p:dataTable id="tabla" value="#{empleadosBean.empleados}" var="empleado" paginator="#{empleadosBean.empleados.size() gt 10}" rows="10"
+                             emptyMessage="Aún no hay empleados registrados." responsiveLayout="scroll"
+                             tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-detallada tabla-empleados">
+                    <p:column headerText="Nombre" sortBy="#{empleado.razonSoc}" styleClass="col-emp-nombre"><h:outputText value="#{empleado.razonSoc}" /></p:column>
+                    <p:column headerText="Documento" styleClass="columna-documento col-emp-documento"><h:outputText value="#{empleado.tipoDoc} #{empleado.numDoc}" /></p:column>
+                    <p:column headerText="Teléfono" styleClass="columna-telefono col-emp-telefono"><h:outputText value="#{empleado.telefono}" /></p:column>
+                    <p:column headerText="Dirección" styleClass="col-emp-direccion"><h:outputText value="#{empleado.direccion}" /></p:column>
+                    <p:column headerText="Acciones" styleClass="columna-acciones col-emp-acciones">
+                        <div class="techstore-actions">
+                            <p:commandButton value="Editar" title="Editar empleado" ariaLabel="Editar empleado" action="#{empleadosBean.prepararEdicion(empleado.id)}"
+                                             process="@this" resetValues="true"
+                                             update=":empleadoDialogForm:dialogFields :empleadoDialogForm:mensajes"
+                                             oncomplete="if (args &amp;&amp; args.dialogReady) PF('empleadoDialog').show();"
+                                             styleClass="btn-accion btn btn-outline-primary btn-sm"  icon="pi pi-pencil" iconPos="left"/>
+                            <p:commandButton value="Eliminar" action="#{empleadosBean.eliminar(empleado.id)}" process="@this"
+                                             update="@form :notificaciones" styleClass="btn-accion btn btn-danger btn-sm"
+                                             icon="pi pi-trash" title="Eliminar" ariaLabel="Eliminar empleado">
+                                <p:confirm header="Confirmar eliminación"
+                                           message="¿Eliminar al empleado ‘#{empleado.razonSoc}’? Si tiene ventas o asignaciones históricas, se conservará."
+                                           icon="pi pi-exclamation-triangle" />
+                            </p:commandButton>
+                        </div>
+                    </p:column>
+                </p:dataTable>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

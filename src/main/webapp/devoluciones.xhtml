@@ -1,0 +1,153 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Devoluciones · TechStore</ui:define>
+    <ui:define name="content">
+        <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Productos &gt; <span aria-current="page">Devoluciones</span></nav>
+        <h1 class="module-title mb-3">Devoluciones</h1>
+        <h:form id="devolucionesForm">
+            <p:messages id="mensajes" globalOnly="true" severity="error,warn" showDetail="false" closable="true" />
+            <section class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h4">Buscar unidad vendida</h2>
+                    <div class="devoluciones-search-grid">
+                        <div class="devoluciones-search-field">
+                        <p:outputLabel for="codigoOSerie" value="Código de producto o número de serie" />
+                        <p:inputText id="codigoOSerie" value="#{devolucionesProductoBean.codigoOSerie}"
+                                     maxlength="100" autocomplete="off" styleClass="form-control" />
+                        </div>
+                        <p:commandButton value="Buscar" icon="pi pi-search" iconPos="left" action="#{devolucionesProductoBean.buscar}"
+                                         process="@form" update="mensajes resultadosPanel"
+                                         styleClass="btn btn-primary" />
+                    </div>
+                </div>
+            </section>
+
+            <h:panelGroup id="resultadosPanel" layout="block">
+                <h:panelGroup layout="block" rendered="#{devolucionesProductoBean.busquedaRealizada and empty devolucionesProductoBean.resultados}"
+                              styleClass="alert alert-info">
+                    No se encontraron productos con ese código o número de serie.
+                </h:panelGroup>
+                <h:panelGroup layout="block" rendered="#{not empty devolucionesProductoBean.resultados}"
+                              styleClass="table-responsive tabla-scroll mb-4">
+                    <p:dataTable value="#{devolucionesProductoBean.resultados}" var="producto"
+                                 paginator="#{devolucionesProductoBean.resultados.size() gt 5}" rows="5" responsiveLayout="scroll"
+                                 tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-devoluciones-resultados"
+                                 emptyMessage="No se encontraron productos.">
+                        <p:column headerText="Código" styleClass="col-dev-res-codigo"><h:outputText value="#{empty producto.codigoInventario ? '—' : producto.codigoInventario}" /></p:column>
+                        <p:column headerText="Número de serie" styleClass="col-dev-res-serie"><h:outputText value="#{empty producto.numeroSerie ? '—' : producto.numeroSerie}" /></p:column>
+                        <p:column headerText="Producto" styleClass="col-dev-res-producto"><h:outputText value="#{producto.nombre}" /></p:column>
+                        <p:column headerText="Categoría" styleClass="col-dev-res-categoria"><h:outputText value="#{empty producto.categoria ? '—' : producto.categoria}" /></p:column>
+                        <p:column headerText="Marca" styleClass="col-dev-res-marca"><h:outputText value="#{empty producto.marca ? '—' : producto.marca}" /></p:column>
+                        <p:column headerText="Precio" styleClass="columna-numero col-dev-res-precio"><h:outputText value="#{producto.precio}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></p:column>
+                        <p:column headerText="Estado comercial" styleClass="col-dev-res-estado">
+                            <h:outputText value="#{devolucionesProductoBean.etiquetaEstado(producto.estadoComercial)}" />
+                        </p:column>
+                        <p:column headerText="Acciones" styleClass="columna-accion col-dev-res-acciones">
+                            <div class="techstore-actions">
+                                <p:commandButton value="Registrar devolución" title="Registrar devolución" ariaLabel="Registrar devolución"
+                                                 rendered="#{devolucionesProductoBean.puedeRegistrar(producto)}"
+                                                 actionListener="#{devolucionesProductoBean.prepararDevolucion(producto.id)}"
+                                                 process="@this" update=":devolucionDialogForm:dialogFields"
+                                                 oncomplete="if (args &amp;&amp; args.dialogReady) PF('devolucionDialog').show();"
+                                                 styleClass="btn-accion btn btn-primary"  icon="pi pi-replay" iconPos="left"/>
+                            </div>
+                            <h:outputText value="La venta histórica no identifica esta unidad."
+                                          rendered="#{producto.estadoComercial eq 'VENDIDO' and empty producto.idDetalleVentaVigente}"
+                                          styleClass="text-secondary small" />
+                            <h:outputText value="Sin venta vigente asociada."
+                                          rendered="#{producto.estadoComercial ne 'VENDIDO'}"
+                                          styleClass="text-secondary small" />
+                        </p:column>
+                    </p:dataTable>
+                </h:panelGroup>
+            </h:panelGroup>
+        </h:form>
+
+        <h:panelGroup id="errorHistorialPanel" layout="block">
+            <h:panelGroup layout="block" rendered="#{not empty devolucionesProductoBean.errorCarga}"
+                          styleClass="alert alert-danger">
+                <h:outputText value="#{devolucionesProductoBean.errorCarga}" />
+            </h:panelGroup>
+        </h:panelGroup>
+
+        <h2 class="h3 mb-3">Historial de devoluciones comerciales</h2>
+        <h:form id="historialDevolucionesForm">
+            <h:panelGroup id="historialPanel" layout="block" styleClass="table-responsive tabla-scroll">
+                <p:dataTable value="#{devolucionesProductoBean.devoluciones}" var="devolucion" lazy="true"
+                             paginator="#{devolucionesProductoBean.devoluciones.rowCount gt 10}" rows="10" responsiveLayout="scroll"
+                             emptyMessage="No hay devoluciones comerciales registradas."
+                             tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-devoluciones-historial">
+                    <p:column headerText="Fecha de recepción" styleClass="columna-fecha col-dev-hist-fecha">
+                        <h:outputText value="#{devolucion.fechaRecepcion}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" /></h:outputText>
+                    </p:column>
+                    <p:column headerText="Producto" styleClass="col-dev-hist-producto"><h:outputText value="#{devolucion.producto}" /></p:column>
+                    <p:column headerText="Código" styleClass="col-dev-hist-codigo"><h:outputText value="#{devolucion.codigo}" /></p:column>
+                    <p:column headerText="Serie" styleClass="col-dev-hist-serie"><h:outputText value="#{devolucion.numeroSerie}" /></p:column>
+                    <p:column headerText="Venta" styleClass="col-dev-hist-venta"><h:outputText value="#{devolucion.idVenta}" /></p:column>
+                    <p:column headerText="Motivo" styleClass="col-dev-hist-motivo"><h:outputText value="#{devolucion.motivo}" /></p:column>
+                    <p:column headerText="Observaciones" styleClass="col-dev-hist-observaciones"><h:outputText value="#{empty devolucion.observaciones ? '—' : devolucion.observaciones}" /></p:column>
+                    <p:column headerText="Estado" styleClass="col-dev-hist-estado"><h:outputText value="#{devolucionesProductoBean.etiquetaEstado(devolucion.estadoComercial)}" /></p:column>
+                    <p:column headerText="Revisión" styleClass="columna-revision col-dev-hist-revision">
+                        <h:outputText value="#{devolucion.resultadoRevision}" />
+                        <h:outputText value=" — #{devolucion.disposicion}" rendered="#{devolucion.resultadoRevision eq 'APROBADA' or devolucion.resultadoRevision eq 'NO_APROBADA'}" />
+                        <p:commandButton value="Iniciar revisión"
+                                         rendered="#{devolucion.resultadoRevision eq 'PENDIENTE'}"
+                                         action="#{devolucionesProductoBean.iniciarRevision(devolucion.id)}"
+                                         process="@this" update="historialPanel :devolucionesForm:mensajes"
+                                         styleClass="btn-accion btn btn-primary mt-2"  icon="pi pi-wrench" iconPos="left"/>
+                        <h:panelGroup layout="block" rendered="#{devolucion.resultadoRevision eq 'EN_REVISION'}"
+                                      styleClass="techstore-review-actions mt-2">
+                            <p:selectOneMenu value="#{devolucion.disposicionSeleccionada}" styleClass="form-select form-select-sm">
+                                <f:selectItem itemLabel="Aprobada: disponible" itemValue="DISPONIBLE" />
+                                <f:selectItem itemLabel="No aprobada: reparación" itemValue="REPARACION" />
+                                <f:selectItem itemLabel="No aprobada: baja" itemValue="BAJA" />
+                                <f:selectItem itemLabel="No aprobada: proveedor" itemValue="DEVUELTO_PROVEEDOR" />
+                            </p:selectOneMenu>
+                            <p:commandButton value="Guardar revisión"
+                                             action="#{devolucionesProductoBean.resolverRevision(devolucion.id, devolucion.disposicionSeleccionada)}"
+                                             process="@form" update="@form :devolucionesForm:mensajes :guardadoExitoso"
+                                             styleClass="btn-accion btn btn-primary"  icon="pi pi-check" iconPos="left"/>
+                        </h:panelGroup>
+                    </p:column>
+                    <p:column headerText="Revisor" styleClass="col-dev-hist-revisor"><h:outputText value="#{empty devolucion.usuarioRevisor ? '—' : devolucion.usuarioRevisor}" /></p:column>
+                    <p:column headerText="Revisada" styleClass="columna-fecha col-dev-hist-revisada">
+                        <h:outputText value="#{devolucion.fechaRevision}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" /></h:outputText>
+                    </p:column>
+                </p:dataTable>
+            </h:panelGroup>
+        </h:form>
+
+        <p:dialog id="devolucionDialog" widgetVar="devolucionDialog" header="Registrar devolución"
+                  modal="true" closable="true" closeOnEscape="true" draggable="false" resizable="false"
+                  my="center" position="center" responsive="true" fitViewport="true" width="720" appendTo="@(body)"
+                  styleClass="techstore-form-dialog">
+            <h:form id="devolucionDialogForm">
+                <p:messages id="dialogMessages" severity="error,fatal" showDetail="false" closable="true" />
+                <p:outputPanel id="dialogFields">
+                    <div class="techstore-form">
+                        <p:outputLabel for="motivo" value="Motivo de devolución" styleClass="required-label" />
+                        <p:inputText id="motivo" value="#{devolucionesProductoBean.motivo}"
+                                     maxlength="150" required="true" styleClass="form-control" />
+                        <p:outputLabel for="observaciones" value="Observaciones" />
+                        <p:inputTextarea id="observaciones" value="#{devolucionesProductoBean.observaciones}"
+                                         maxlength="16000" rows="4" autoResize="false" styleClass="form-control" />
+                    </div>
+                </p:outputPanel>
+                <div class="techstore-dialog-actions">
+                    <p:commandButton value="Guardar"
+                                     action="#{devolucionesProductoBean.guardarDevolucionSeleccionada}"
+                                     process="@form"
+                                     update="@form :devolucionesForm:resultadosPanel :historialDevolucionesForm:historialPanel :errorHistorialPanel :guardadoExitoso"
+                                     oncomplete="if (args &amp;&amp; args.guardado) PF('devolucionDialog').hide();"
+                                     styleClass="btn btn-primary"  icon="pi pi-check" iconPos="left"/>
+                    <p:commandButton value="Cancelar" type="button" onclick="PF('devolucionDialog').hide();"
+                                     styleClass="btn btn-outline-primary"  icon="pi pi-times" iconPos="left"/>
+                </div>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

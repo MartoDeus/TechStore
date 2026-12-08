@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><ui:insert name="title">TechStore</ui:insert></title>
+    <link rel="stylesheet" href="#{request.contextPath}/webjars/bootstrap/5.3.8/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="#{request.contextPath}/css/estilos.css?v=techstore-dialog-fix-3" />
+    <link rel="stylesheet" href="#{request.contextPath}/css/tablas.css?v=techstore-stock-alignment-1" />
+    <ui:insert name="head" />
+</h:head>
+<h:body styleClass="techstore-jsf-body">
+    <div class="techstore-shell">
+        <header class="techstore-header">
+            <h:link outcome="/panel.xhtml" styleClass="techstore-brand" value="TECHSTORE" />
+            <div class="techstore-userbar">
+                <span>Bienvenido: <strong><h:outputText value="#{sessionScope.nombre}" /></strong></span>
+                <h:outputLink value="#{request.contextPath}/SvValidarLogin?accion=salir" styleClass="techstore-logout">
+                    <i class="pi pi-sign-out" aria-hidden="true"></i>
+                    Cerrar sesión
+                </h:outputLink>
+            </div>
+        </header>
+        <div class="techstore-workspace">
+            <aside class="techstore-sidebar" aria-label="Navegación principal">
+                <h:link outcome="/panel.xhtml" styleClass="techstore-dashboard-link">
+                    <i class="pi pi-home" aria-hidden="true"></i>
+                    <span>Dashboard</span>
+                </h:link>
+                <p:panelMenu id="techstoreMenuLateral" widgetVar="menuLateral" styleClass="techstore-side-menu"
+                             multiple="true" stateful="true" statefulGlobal="true">
+                    <p:submenu id="productos" label="Productos" icon="pi pi-shopping-bag">
+                        <p:menuitem value="Categorías" outcome="/categorias.xhtml" />
+                        <p:menuitem value="Marcas" outcome="/marcas.xhtml" />
+                        <p:menuitem value="Gestión de productos" outcome="/gestion-productos.xhtml" />
+                        <p:menuitem value="Existencia actual" outcome="/productos.xhtml" />
+                        <p:menuitem value="Devoluciones" outcome="/devoluciones.xhtml" />
+                    </p:submenu>
+                    <p:submenu id="personal" label="Personal" icon="pi pi-users">
+                        <p:menuitem value="Empleados" outcome="/empleados.xhtml" />
+                        <p:menuitem value="Usuarios y roles" outcome="/usuarios.xhtml"
+                                    rendered="#{sessionScope.rol eq 'Administrador'}" />
+                        <p:menuitem value="Usuarios y roles (solo Administrador)" disabled="true"
+                                    rendered="#{sessionScope.rol ne 'Administrador'}" />
+                    </p:submenu>
+                    <p:submenu id="clientes" label="Clientes" icon="pi pi-id-card">
+                        <p:menuitem value="Gestión de clientes" outcome="/clientes.xhtml" />
+                    </p:submenu>
+                    <p:submenu id="ventas" label="Ventas" icon="pi pi-receipt">
+                        <p:menuitem value="Registrar venta" outcome="/registrar-venta.xhtml" />
+                        <p:menuitem value="Consultar ventas" outcome="/ventas.xhtml" />
+                    </p:submenu>
+                    <p:submenu id="compras" label="Compras" icon="pi pi-truck">
+                        <p:menuitem value="Proveedores" outcome="/proveedores.xhtml" />
+                        <p:menuitem value="Registrar compra" outcome="/compras.xhtml" />
+                        <p:menuitem value="Historial de compras" outcome="/historial-compras.xhtml" />
+                    </p:submenu>
+                    <p:submenu id="reportes" label="Reportes" icon="pi pi-chart-bar">
+                        <p:menuitem value="Resumen de solo lectura" outcome="/reportes.xhtml" />
+                    </p:submenu>
+                    <p:submenu id="configuracion" label="Configuración" icon="pi pi-cog">
+                        <p:menuitem value="Métodos de pago y estados" outcome="/configuracion.xhtml" />
+                    </p:submenu>
+                </p:panelMenu>
+            </aside>
+            <main class="techstore-content">
+                <ui:insert name="content" />
+            </main>
+        </div>
+    </div>
+    <p:growl id="guardadoExitoso" for="guardadoExitoso" widgetVar="guardadoExitoso"
+             severity="info" showSummary="true" showDetail="false" skipDetailIfEqualsSummary="true"
+             life="3000" sticky="false" styleClass="techstore-success-growl" />
+    <p:growl id="notificaciones" globalOnly="true" severity="info,warn,error,fatal"
+             showSummary="true" showDetail="false" skipDetailIfEqualsSummary="true" life="5000" />
+    <h:form id="confirmacionGlobalForm">
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true"
+                         fitViewport="true" appendTo="@(body)" styleClass="techstore-confirm-dialog">
+            <p:commandButton value="Cancelar" type="button" icon="pi pi-times"
+                             styleClass="ui-confirmdialog-no btn btn-outline-primary" />
+            <p:commandButton value="Eliminar" type="button" icon="pi pi-trash"
+                             styleClass="ui-confirmdialog-yes btn btn-danger" />
+        </p:confirmDialog>
+    </h:form>
+    <h:outputScript library="techstore" name="menu-lateral.js" target="body" />
+</h:body>
+</html>

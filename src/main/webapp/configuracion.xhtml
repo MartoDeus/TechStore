@@ -1,0 +1,23 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Métodos de pago y estados · TechStore</ui:define>
+    <ui:define name="content">
+        <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Configuración &gt; <span aria-current="page">Métodos de pago y estados</span></nav>
+        <h1 class="module-title mb-3">Métodos de pago y estados</h1>
+        <p class="text-secondary">Los métodos de pago existentes se muestran en modo de consulta. El estado OPERATIVO, MANTENIMIENTO o BAJA se administra en cada activo. Ubicaciones y datos de tienda quedan fuera de esta etapa.</p>
+        <h:panelGroup layout="block" rendered="#{not empty configuracionBean.errorCarga}" styleClass="alert alert-danger">
+            <h:outputText value="#{configuracionBean.errorCarga}" />
+        </h:panelGroup>
+        <h:panelGroup layout="block" rendered="#{empty configuracionBean.errorCarga}" styleClass="table-responsive tabla-scroll">
+            <p:dataTable value="#{configuracionBean.metodosPago}" var="metodo" paginator="#{configuracionBean.metodosPago.size() gt 10}" rows="10"
+                         emptyMessage="No hay métodos de pago registrados." responsiveLayout="scroll"
+                         tableStyleClass="table table-striped table-hover align-middle tabla-estandar">
+                <p:column headerText="ID" styleClass="columna-id"><h:outputText value="#{metodo.id}" /></p:column>
+                <p:column headerText="Método de pago"><h:outputText value="#{metodo.nombre}" /></p:column>
+            </p:dataTable>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

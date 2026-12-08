@@ -1,0 +1,92 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Asignaciones, devoluciones e historial · TechStore</ui:define>
+    <ui:define name="content">
+        <h:form id="asignacionesAccionesForm">
+            <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Activos &gt; <span aria-current="page">Asignaciones, devoluciones e historial</span></nav>
+            <div class="techstore-module-heading">
+                <h1 class="module-title mb-0">Asignaciones, devoluciones e historial</h1>
+                <p:commandButton value="Asignar un activo" icon="pi pi-plus" iconPos="left" action="#{asignacionesBean.prepararAsignacion}"
+                                 process="@this" resetValues="true"
+                                 update=":asignarDialogForm:dialogFields :asignarDialogForm:mensajes"
+                                 oncomplete="if (args &amp;&amp; args.dialogReady) PF('asignacionDialog').show();"
+                                 styleClass="btn btn-primary"/>
+            </div>
+        </h:form>
+
+        <p:dialog id="asignacionDialog" widgetVar="asignacionDialog" header="Asignar activo"
+                  modal="true" closable="true" closeOnEscape="true" draggable="false" resizable="false"
+                  my="center" position="center" responsive="true" fitViewport="true" width="720"
+                  appendTo="@(body)" styleClass="techstore-form-dialog">
+            <h:form id="asignarDialogForm">
+                <p:messages id="mensajes" severity="error,fatal" showDetail="true" skipDetailIfEqualsSummary="true" closable="true" />
+                <p:outputPanel id="dialogFields">
+                    <p>El responsable quedará registrado con tu sesión: <strong><h:outputText value="#{sessionScope.nombre}" /></strong>.</p>
+                    <div class="techstore-form">
+                        <p:outputLabel for="activo" value="Activo operativo disponible" styleClass="required-label" />
+                        <p:selectOneMenu id="activo" value="#{asignacionesBean.activoId}" required="true" styleClass="w-100">
+                            <f:selectItem itemLabel="Selecciona un activo" itemValue="0" noSelectionOption="true" />
+                            <f:selectItems value="#{asignacionesBean.disponibles}" var="a" itemValue="#{a.id}" itemLabel="#{a.codigoInventario} · #{a.nombre}" />
+                        </p:selectOneMenu>
+                        <p:outputLabel for="empleado" value="Empleado" styleClass="required-label" />
+                        <p:selectOneMenu id="empleado" value="#{asignacionesBean.empleadoId}" required="true" styleClass="w-100">
+                            <f:selectItem itemLabel="Selecciona un empleado" itemValue="0" noSelectionOption="true" />
+                            <f:selectItems value="#{asignacionesBean.empleados}" var="e" itemValue="#{e.id}" itemLabel="#{e.razonSoc} · #{e.tipoDoc} #{e.numDoc}" />
+                        </p:selectOneMenu>
+                        <p:outputLabel for="condicionEntrega" value="Observaciones de entrega" styleClass="optional-label" />
+                        <p:inputTextarea id="condicionEntrega" value="#{asignacionesBean.condicionEntrega}" maxlength="255" rows="3" styleClass="form-control" />
+                    </div>
+                </p:outputPanel>
+                <div class="techstore-dialog-actions">
+                    <p:commandButton value="Guardar" icon="pi pi-save" iconPos="left" action="#{asignacionesBean.asignar}" process="@form"
+                                     update="@form :historialForm:tabla :notificaciones :guardadoExitoso"
+                                     oncomplete="if (args &amp;&amp; args.guardado) PF('asignacionDialog').hide();"
+                                     disabled="#{empty asignacionesBean.disponibles or empty asignacionesBean.empleados}"
+                                     styleClass="btn btn-primary"/>
+                    <p:commandButton value="Cancelar" type="button" onclick="PF('asignacionDialog').hide();"
+                                     styleClass="btn btn-outline-secondary"  icon="pi pi-times" iconPos="left"/>
+                </div>
+            </h:form>
+        </p:dialog>
+
+        <h2 class="h3 mb-3">Historial de asignaciones y devoluciones</h2>
+        <h:form id="historialForm">
+            <p:messages id="mensajesHistorial" severity="error,fatal" showDetail="true" skipDetailIfEqualsSummary="true" closable="true" />
+            <div class="table-responsive tabla-scroll">
+                <p:dataTable id="tabla" value="#{asignacionesBean.historial}" var="asignacion" paginator="#{asignacionesBean.historial.size() gt 10}" rows="10"
+                             emptyMessage="Aún no hay asignaciones registradas." responsiveLayout="scroll"
+                             tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-asignaciones">
+                    <p:column headerText="Activo"><h:outputText value="#{asignacion.codigoActivo} · #{asignacion.nombreActivo}" /></p:column>
+                    <p:column headerText="Empleado"><h:outputText value="#{asignacion.nombreEmpleado} · #{asignacion.documentoEmpleado}" /></p:column>
+                    <p:column headerText="Responsable"><h:outputText value="#{asignacion.responsable}" /></p:column>
+                    <p:column headerText="Fecha de asignación"><h:outputText value="#{asignacion.fechaAsignacion}" /></p:column>
+                    <p:column headerText="Fecha de devolución"><h:outputText value="#{asignacion.fechaDevolucion}" /></p:column>
+                    <p:column headerText="Estado de asignación"><h:outputText value="#{asignacion.vigente ? 'ASIGNADO' : 'DEVUELTO'}" /></p:column>
+                    <p:column headerText="Estado operativo"><h:outputText value="#{asignacion.estadoOperativo}" /></p:column>
+                    <p:column headerText="Condición / observaciones">
+                        <h:outputText value="Entrega: #{asignacion.condicionEntrega}" rendered="#{not empty asignacion.condicionEntrega}" /><br />
+                        <h:outputText value="Devolución: #{asignacion.condicionDevolucion}" rendered="#{not empty asignacion.condicionDevolucion}" />
+                    </p:column>
+                    <p:column headerText="Devolución" styleClass="columna-formulario">
+                        <p:outputPanel rendered="#{asignacion.vigente}" styleClass="techstore-form">
+                            <p:outputLabel for="estadoDev" value="Estado tras devolución" styleClass="required-label" />
+                            <p:selectOneMenu id="estadoDev" value="#{asignacionesBean.estadosDevolucion[asignacion.id]}" required="true" styleClass="w-100">
+                                <f:selectItem itemLabel="Selecciona estado" itemValue="" noSelectionOption="true" />
+                                <f:selectItem itemLabel="OPERATIVO" itemValue="OPERATIVO" />
+                                <f:selectItem itemLabel="MANTENIMIENTO" itemValue="MANTENIMIENTO" />
+                                <f:selectItem itemLabel="BAJA" itemValue="BAJA" />
+                            </p:selectOneMenu>
+                            <p:outputLabel for="obsDev" value="Observaciones" styleClass="optional-label" />
+                            <p:inputTextarea id="obsDev" value="#{asignacionesBean.observacionesDevolucion[asignacion.id]}" maxlength="255" rows="2" styleClass="form-control" />
+                            <div class="techstore-actions"><p:commandButton value="Registrar devolución" title="Registrar devolución" ariaLabel="Registrar devolución" action="#{asignacionesBean.devolver(asignacion.id)}" process="@this @parent" ajax="false" styleClass="btn-accion btn btn-primary"  icon="pi pi-replay" iconPos="left"/></div>
+                        </p:outputPanel>
+                    </p:column>
+                </p:dataTable>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

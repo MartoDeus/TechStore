@@ -1,0 +1,200 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/techstore.xhtml">
+    <ui:define name="title">Registrar venta · TechStore</ui:define>
+    <ui:define name="content">
+        <nav class="text-secondary small mb-2" aria-label="Ruta de navegación">Ventas &gt; <span aria-current="page">Registrar venta</span></nav>
+        <h1 class="module-title mb-3">Registrar venta</h1>
+        <h:form id="registroVentaForm">
+            <p:messages id="mensajes" globalOnly="true" severity="error,warn" showDetail="false" closable="true" />
+            <h:panelGroup id="errorCargaPanel" layout="block">
+                <h:panelGroup layout="block" rendered="#{not empty registrarVentaBean.errorCarga}" styleClass="alert alert-danger">
+                    <h:outputText value="#{registrarVentaBean.errorCarga}" />
+                </h:panelGroup>
+            </h:panelGroup>
+
+            <div class="venta-comprador-grid mb-4">
+                <section class="card shadow-sm venta-comprador-pago">
+                    <div class="card-body">
+                        <h2 class="h4">Comprador y pago</h2>
+                        <div class="venta-comprador-form">
+                            <p:outputLabel for="clienteId" value="Cliente" styleClass="form-label required-label" />
+                            <p:selectOneMenu id="clienteId" value="#{registrarVentaBean.clienteId}" required="true"
+                                             requiredMessage="Selecciona un cliente comercial." styleClass="w-100"
+                                             filter="true" filterMatchMode="contains"
+                                             filterPlaceholder="Buscar por DNI o nombre...">
+                                <f:selectItem itemLabel="Selecciona un cliente" itemValue="#{null}" noSelectionOption="true" />
+                                <f:selectItems value="#{registrarVentaBean.clientes}" var="cliente"
+                                               itemValue="#{cliente.id}" itemLabel="#{cliente.razonSoc} — #{cliente.tipoDoc} #{cliente.numDoc}" />
+                                <p:ajax event="change" process="@this" update="clienteMessage :registroVentaForm:resumenPanel" />
+                            </p:selectOneMenu>
+                            <p:message id="clienteMessage" for="clienteId" display="text" styleClass="venta-campo-mensaje" />
+                            <div class="mt-3">
+                                <p:outputLabel for="metodoPagoId" value="Método de pago" styleClass="form-label required-label" />
+                                <p:selectOneMenu id="metodoPagoId" value="#{registrarVentaBean.metodoPagoId}" required="true"
+                                                 requiredMessage="Selecciona un método de pago." styleClass="w-100">
+                                    <f:selectItem itemLabel="Selecciona un método" itemValue="#{null}" noSelectionOption="true" />
+                                    <f:selectItems value="#{registrarVentaBean.metodosPago}" var="metodo"
+                                                   itemValue="#{metodo.id}" itemLabel="#{metodo.nombre}" />
+                                    <p:ajax event="change" process="@this" update="metodoPagoMessage :registroVentaForm:resumenPanel" />
+                                </p:selectOneMenu>
+                                <p:message id="metodoPagoMessage" for="metodoPagoId" display="text" styleClass="venta-campo-mensaje" />
+                            </div>
+                            <h:panelGroup id="productosSeleccionadosPanel" layout="block" styleClass="venta-carrito mt-4">
+                                <h3 class="h5 mb-2">Productos que lleva el cliente</h3>
+                                <h:panelGroup rendered="#{not empty registrarVentaBean.productosSeleccionados}" layout="block">
+                                    <div class="table-responsive tabla-scroll venta-carrito-scroll">
+                                        <p:dataTable id="carritoTabla" value="#{registrarVentaBean.productosSeleccionados}" var="seleccion"
+                                                     emptyMessage="No hay productos seleccionados."
+                                                     tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-carrito-venta">
+                                            <p:column headerText="Producto" styleClass="venta-carrito-producto">
+                                                <h:outputText value="#{seleccion.nombre}" styleClass="techstore-unit-wrap" />
+                                            </p:column>
+                                            <p:column headerText="Precio" styleClass="venta-carrito-precio">
+                                                <h:outputText value="#{seleccion.precio}">
+                                                    <f:convertNumber type="currency" currencySymbol="S/ " />
+                                                </h:outputText>
+                                            </p:column>
+                                            <p:column headerText="Cantidad" styleClass="venta-carrito-cantidad">
+                                                <p:inputNumber id="cantidadCarrito" value="#{registrarVentaBean.cantidades[seleccion.idReferencia]}"
+                                                               decimalPlaces="0" minValue="0" maxValue="#{seleccion.disponibles}"
+                                                               styleClass="cantidad-carrito">
+                                                    <p:ajax event="change" process="@this"
+                                                            update=":registroVentaForm:tablaProductosPanel :registroVentaForm:productosSeleccionadosPanel :registroVentaForm:resumenPanel" />
+                                                </p:inputNumber>
+                                            </p:column>
+                                            <p:column headerText="Total" styleClass="venta-carrito-total">
+                                                <h:outputText value="#{registrarVentaBean.subtotalProducto(seleccion)}">
+                                                    <f:convertNumber type="currency" currencySymbol="S/ " />
+                                                </h:outputText>
+                                            </p:column>
+                                        </p:dataTable>
+                                    </div>
+                                </h:panelGroup>
+                            </h:panelGroup>
+                        </div>
+                    </div>
+                </section>
+                <div class="venta-resumen-col">
+                    <h:panelGroup id="resumenPanel" layout="block" styleClass="venta-resumen-panel">
+                        <aside class="venta-resumen-content">
+                                        <h3 class="h5 mb-3">Resumen de venta</h3>
+                                        <div class="venta-resumen-cifras">
+                                            <div class="venta-resumen-metrica venta-resumen-total" id="totalPanel">
+                                                <span>Total calculado</span>
+                                                <strong><h:outputText value="#{registrarVentaBean.totalCalculado}">
+                                                        <f:convertNumber type="currency" currencySymbol="S/ " />
+                                                    </h:outputText></strong>
+                                            </div>
+                                            <h:panelGroup id="vueltoPanel" layout="block" styleClass="venta-resumen-metrica venta-resumen-vuelto">
+                                                <span>Vuelto estimado</span>
+                                                <strong><h:outputText value="#{registrarVentaBean.vueltoCalculado}">
+                                                        <f:convertNumber type="currency" currencySymbol="S/ " />
+                                                    </h:outputText></strong>
+                                            </h:panelGroup>
+                                        </div>
+                                        <h:panelGroup id="montoRecibidoPanel" layout="block" styleClass="venta-resumen-monto mt-3">
+                                            <p:outputLabel for="montoRecibido" value="Monto recibido"
+                                                           styleClass="form-label #{registrarVentaBean.efectivoSeleccionado ? 'required-label' : ''}" />
+                                            <p:inputNumber id="montoRecibido" value="#{registrarVentaBean.montoRecibidoParaVista}"
+                                                           decimalPlaces="2" minValue="0" symbol="S/ " symbolPosition="p"
+                                                           required="#{registrarVentaBean.efectivoSeleccionado}"
+                                                           requiredMessage="Indica el monto recibido en efectivo."
+                                                           disabled="#{not registrarVentaBean.efectivoSeleccionado}"
+                                                           styleClass="venta-monto-recibido">
+                                                <p:ajax event="change" process="@this" update=":registroVentaForm:resumenPanel" />
+                                            </p:inputNumber>
+                                            <p:message id="montoRecibidoMessage" for="montoRecibido" display="text" styleClass="venta-campo-mensaje" />
+                                        </h:panelGroup>
+                                        <p:commandButton id="confirmarVenta" value="Confirmar venta" action="#{registrarVentaBean.registrarVenta}"
+                                                         process="@form" update="@form :guardadoExitoso"
+                                                         disabled="#{registrarVentaBean.confirmarVentaDeshabilitado or facesContext.validationFailed}"
+                                                         styleClass="btn btn-primary w-100 mt-3"  icon="pi pi-check" iconPos="left"/>
+                        </aside>
+                    </h:panelGroup>
+                </div>
+            </div>
+
+            <section class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h4">Productos</h2>
+                    <h:panelGroup id="sinProductos" layout="block" rendered="#{empty registrarVentaBean.productosDisponibles}"
+                                  styleClass="alert alert-info">No hay unidades disponibles para vender.</h:panelGroup>
+                    <div class="row g-4 venta-registro-layout">
+                        <div class="col-12">
+                            <h:panelGroup id="tablaProductosPanel" layout="block" rendered="#{not empty registrarVentaBean.productosDisponibles}">
+                                <div class="mb-3">
+                                    <p:outputLabel for="busquedaProducto" value="Buscar producto" styleClass="form-label" />
+                                    <p:inputText id="busquedaProducto" value="#{registrarVentaBean.busquedaProducto}"
+                                                 placeholder="Buscar por nombre, categoría o marca…" styleClass="form-control">
+                                        <p:ajax event="keyup" process="@this" update="productosTabla" delay="250" />
+                                    </p:inputText>
+                                </div>
+                                <div class="table-responsive tabla-scroll venta-productos-scroll">
+                                    <p:dataTable id="productosTabla" value="#{registrarVentaBean.productosFiltrados}" var="grupo"
+                                                 paginator="#{registrarVentaBean.productosFiltrados.size() gt 10}" rows="10" emptyMessage="No se encontraron productos."
+                                                 responsiveLayout="scroll"
+                                                 tableStyleClass="table table-striped table-hover align-middle tabla-estandar tabla-venta-productos">
+                                        <p:column headerText="Producto" sortBy="#{grupo.nombre}" styleClass="columna-venta-producto">
+                                            <h:outputText value="#{grupo.nombre}" styleClass="techstore-unit-wrap" />
+                                        </p:column>
+                                        <p:column headerText="Modelo" styleClass="columna-venta-modelo">
+                                            <h:outputText value="#{empty grupo.modelo ? '—' : grupo.modelo}" styleClass="techstore-unit-wrap" />
+                                        </p:column>
+                                        <p:column headerText="Categoría" styleClass="columna-venta-categoria">
+                                            <h:outputText value="#{grupo.categoria}" styleClass="techstore-unit-wrap" />
+                                        </p:column>
+                                        <p:column headerText="Marca" styleClass="columna-venta-marca">
+                                            <h:outputText value="#{grupo.marca}" styleClass="techstore-unit-wrap" />
+                                        </p:column>
+                                        <p:column headerText="Precio Uni." styleClass="columna-numero columna-venta-precio">
+                                            <h:outputText value="#{grupo.precio}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText>
+                                        </p:column>
+                                        <p:column headerText="Stock" styleClass="columna-numero columna-venta-stock">
+                                            <h:outputText value="#{grupo.disponibles}" />
+                                        </p:column>
+                                        <p:column headerText="Cantidad" styleClass="columna-numero columna-venta-cantidad">
+                                            <p:inputNumber id="cantidad" value="#{registrarVentaBean.cantidades[grupo.idReferencia]}"
+                                                           decimalPlaces="0" minValue="0" maxValue="#{grupo.disponibles}"
+                                                           styleClass="cantidad-venta">
+                                                <p:ajax event="change" process="@this"
+                                                        update=":registroVentaForm:tablaProductosPanel :registroVentaForm:productosSeleccionadosPanel :registroVentaForm:resumenPanel" />
+                                            </p:inputNumber>
+                                            <p:message id="cantidadMessage" for="cantidad" display="text" styleClass="venta-campo-mensaje" />
+                                        </p:column>
+                                    </p:dataTable>
+                                </div>
+                            </h:panelGroup>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <h:panelGroup id="comprobantePanel" layout="block">
+              <h:panelGroup layout="block" rendered="#{not empty registrarVentaBean.comprobante}"
+                            styleClass="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h4">Venta registrada — comprobante N.º <h:outputText value="#{registrarVentaBean.comprobante.id}" /></h2>
+                    <p><strong>Fecha:</strong> <h:outputText value="#{registrarVentaBean.comprobante.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" /></h:outputText></p>
+                    <p><strong>Comprador:</strong> <h:outputText value="#{registrarVentaBean.comprobante.comprador}" /></p>
+                    <p><strong>Método de pago:</strong> <h:outputText value="#{registrarVentaBean.comprobante.metodoPago}" /></p>
+                    <p><strong>Total:</strong> <h:outputText value="#{registrarVentaBean.comprobante.total}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></p>
+                    <p><strong>Monto recibido:</strong> <h:outputText value="#{registrarVentaBean.comprobante.montoRecibido}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText>
+                       <strong class="ms-3">Vuelto:</strong> <h:outputText value="#{registrarVentaBean.comprobante.vuelto}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></p>
+                    <h3 class="h5">Unidades vendidas</h3>
+                    <ul class="mb-0">
+                        <ui:repeat value="#{registrarVentaBean.comprobante.detalles}" var="detalle">
+                            <li><h:outputText value="#{detalle.producto}" /> — código <h:outputText value="#{detalle.codigo}" /> — serie <h:outputText value="#{detalle.numeroSerie}" /> —
+                                <h:outputText value="#{detalle.precioUnitario}"><f:convertNumber type="currency" currencySymbol="S/ " /></h:outputText></li>
+                        </ui:repeat>
+                    </ul>
+                    <h:link outcome="/ventas.xhtml" value="Consultar ventas" styleClass="btn btn-outline-primary mt-3" />
+                </div>
+              </h:panelGroup>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>

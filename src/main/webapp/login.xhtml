@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces">
+<h:head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión · TechStore</title>
+    <link rel="stylesheet" href="#{request.contextPath}/webjars/bootstrap/5.3.8/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="#{request.contextPath}/css/estilos.css?v=ventas-interfaz-2" />
+</h:head>
+<h:body styleClass="techstore-jsf-body">
+    <main class="techstore-login-page">
+        <section class="card techstore-login-card">
+            <div class="card-body">
+                <h1 class="text-center mb-1">TechStore</h1>
+                <p class="text-center text-secondary mb-4">Bienvenido</p>
+                <h:form id="loginForm" styleClass="techstore-login-form">
+                    <h:panelGroup layout="block" rendered="#{param.error eq '1'}" styleClass="alert alert-danger">
+                        Usuario o contraseña incorrectos.
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{param.error eq '2'}" styleClass="alert alert-danger">
+                        No se pudo acceder al servicio. Inténtalo más tarde.
+                    </h:panelGroup>
+                    <p:messages id="mensajes" showDetail="false" closable="true" />
+                    <p:outputLabel for="usuario" value="Usuario" indicateRequired="false" />
+                    <p:inputText id="usuario" value="#{loginBean.identificador}" required="true"
+                                 autocomplete="username" styleClass="form-control" />
+                    <p:outputLabel for="contrasena" value="Contraseña" indicateRequired="false" />
+                    <p:password id="contrasena" value="#{loginBean.contrasena}" required="true"
+                                feedback="false" autocomplete="current-password" styleClass="form-control" />
+                    <p:commandButton value="Iniciar sesión" action="#{loginBean.ingresar}" ajax="false"
+                                     styleClass="btn btn-primary w-100 mt-2"  icon="pi pi-sign-in" iconPos="left"/>
+                </h:form>
+            </div>
+        </section>
+    </main>
+</h:body>
+</html>
